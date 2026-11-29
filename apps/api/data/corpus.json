@@ -502,7 +502,7 @@
         "p": 0.3574
       }
     },
-    "go_no_go": "GO",
+    "go_no_go": "NO-GO",
     "composite_r": 0.2495,
     "rois_above_threshold": 3
   }

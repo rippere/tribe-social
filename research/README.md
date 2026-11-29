@@ -48,7 +48,7 @@ scores.csv  (mean, hook [0–3s], offset [final 3s], peak second per ROI)
     │
     ├── Phase 1b Correlation Analysis
     │   Pearson r vs. likes/1K views (primary available proxy)
-    │   Go/No-Go verdict: ≥ 2 ROIs r > 0.3 OR composite r > 0.4
+    │   Go/No-Go verdict: ≥ 2 ROIs r > 0.3 AND composite r > 0.4
     │
     └── Streamlit Dashboard  (demo.py)
         Corpus Overview · Engagement Correlations · Score New Video

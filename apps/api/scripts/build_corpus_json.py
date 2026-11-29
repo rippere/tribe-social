@@ -155,7 +155,8 @@ def build_corpus() -> dict:
         1 for col in ROI_COLS
         if (correlations[f"{ROI_SHORT[col]}_vs_likes_per_1k"]["r"] or 0.0) > 0.3
     )
-    go_no_go = "GO" if (composite_r > 0.4 or rois_above >= 2) else "NO-GO"
+    # Pre-registered rule (phase1b_correlation.py, 2026-05-10): composite AND >=2 ROIs.
+    go_no_go = "GO" if (composite_r > 0.4 and rois_above >= 2) else "NO-GO"
 
     stats_block = {
         "total_videos":        total_videos,
