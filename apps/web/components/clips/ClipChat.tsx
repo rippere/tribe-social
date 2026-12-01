@@ -35,6 +35,58 @@ function Linked({ text, max, onSeek }: { text: string; max: number; onSeek?: (s:
   return <>{out}</>
 }
 
+const WHY_RE = /(?:^|\n)\s*Why:\s*/
+const TRY_RE = /(?:^|\n)\s*Try this:\s*/
+
+/** Splits a layered answer (lead, "Why:", "Try this:"; see ANSWER_FORMAT in lib/clip-chat.ts). */
+const LABELS = ['Why:', 'Try this:']
+
+/** Drops a label still arriving mid-stream ("\nWh", "\nTry thi") so it doesn't flash in the text. */
+function trimPartialLabel(text: string): string {
+  const m = /\n\s*([A-Za-z ]{1,8})$/.exec(text)
+  return m && LABELS.some(l => l.startsWith(m[1])) ? text.slice(0, m.index) : text
+}
+
+export function splitAnswer(raw: string): { lead: string; why: string; tryThis: string } {
+  const text = trimPartialLabel(raw)
+  const w = WHY_RE.exec(text)
+  const t = TRY_RE.exec(text)
+  const end = (m: RegExpExecArray | null) => (m ? m.index + m[0].length : -1)
+  if (!w && !t) return { lead: text.trim(), why: '', tryThis: '' }
+  const firstCut = Math.min(w ? w.index : Infinity, t ? t.index : Infinity)
+  const why = w ? text.slice(end(w), t && t.index > w.index ? t.index : undefined) : ''
+  const tryThis = t ? text.slice(end(t), w && w.index > t.index ? w.index : undefined) : ''
+  return { lead: text.slice(0, firstCut).trim(), why: why.trim(), tryThis: tryThis.trim() }
+}
+
+function Answer({ text, max, onSeek }: { text: string; max: number; onSeek?: (s: number) => void }) {
+  const { lead, why, tryThis } = splitAnswer(text)
+  return (
+    <>
+      {lead && <Linked text={lead} max={max} onSeek={onSeek} />}
+      {why && (
+        <details className="group mt-2">
+          <summary className="cursor-pointer list-none text-[13px] font-medium text-accent">
+            <span className="group-open:hidden">Show the science</span>
+            <span className="hidden group-open:inline">Hide the science</span>
+          </summary>
+          <div className="mt-1.5 border-l-2 border-line pl-3 text-[13px] text-ink/80">
+            <Linked text={why} max={max} onSeek={onSeek} />
+          </div>
+        </details>
+      )}
+      {tryThis && (
+        <div className="mt-2">
+          <span className="text-[12px] font-medium uppercase tracking-wide text-muted">Try this</span>
+          <div>
+            <Linked text={tryThis} max={max} onSeek={onSeek} />
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
 // Chat about one scored clip. Answers come from TRIBE v2's real per-second
 // prediction for that clip (app/api/clip-chat/route.ts).
 export default function ClipChat({
@@ -134,7 +186,7 @@ export default function ClipChat({
               }
             >
               {t.role === 'assistant' && t.content ? (
-                <Linked
+                <Answer
                   text={t.content}
                   max={clip.context.seconds}
                   onSeek={busy && i === turns.length - 1 ? undefined : onSeek}
