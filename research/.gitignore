@@ -30,3 +30,12 @@ stimuli/
 # UGC baseline: per-clip IDs and media stay off the public repo
 ugc_baseline/human_labels.json
 ugc_baseline/review_cache/
+ugc_baseline/candidates.json
+ugc_baseline/picked.json
+ugc_baseline/vetting.json
+ugc_baseline/include.txt
+ugc_baseline/batch2.txt
+ugc_baseline/sheets/
+ugc_baseline/results/DONE
+ugc_baseline/results/baseline_scores.csv
+ugc_baseline/results/v2_anatomical_masks/baseline_scores.csv
