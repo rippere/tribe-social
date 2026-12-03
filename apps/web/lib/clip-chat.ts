@@ -61,10 +61,74 @@ function keyFacts(clip: ClipContext): string {
   ].join('\n')
 }
 
-function systemPrompt(clip: ClipContext): string {
+// Group results from research/ugc_baseline/RESULTS.md (pre-registered plan, 64 public ads).
+// Keep in step with that file; the chat may cite nothing else from the study.
+const STUDY_FACTS = `STUDY (our 64-ad baseline; the only study findings you may cite):
+- Human-made ads drew about 15% stronger overall predicted drive than AI-made ads across the whole clip (n = 61, p = 0.003). It is a group difference, not a detector: it tells one ad from another only modestly (AUC 0.71).
+- Creator-style (UGC) ads scored above polished studio spots on PrePost's composite (p = 0.004).
+- Product category (beauty, food, home, tech) made little difference.
+- None of it measured views, clicks or sales.`
+
+// Layered answers: a plain lead, the in-depth why (the UI folds it behind
+// "Show the science"), then plain edits. ClipChat splits on these labels.
+const ANSWER_FORMAT = `ANSWER FORMAT (always, in this order, plain text):
+1. One plain sentence a busy marketer understands: everyday words, the second(s), NO numbers, NO region names. Answer what was asked. If the second they ask about is not weak, say so and name the weakest nearby second instead.
+2. A new line starting "Why: ", then two to four short sentences: the two or three values that explain it (from the table or KEY FACTS), what changes on screen in that shot, and a STUDY finding only if it bears directly on the question. Do not list every region.
+3. A new line starting "Try this: ", then one or two concrete edits to the video in everyday words (a cut, motion, a face, on-screen text, a sound change), each tied to the region it targets. Skip this line only for purely factual questions (e.g. "which second peaks?").
+Wording by evidence:
+- This clip's table: state it ("predicted visual response drops at 4 s").
+- A STUDY finding: "In our study of 64 ads, ...".
+- Any edit you suggest is untested: "can", "may", "likely" ("adding motion can lift the visual response").
+- Retention or sales: only "may help hold viewers, but that link is untested".
+Describe the prediction, never viewers: "the predicted response drops", not "viewers lose attention". Never write "engaged", "interest", "bored" or "hooked".
+Target edits at what is LOW in that stretch (see SHOT SUMMARY and the table). Never suggest adding something whose region is already high there.`
+
+/** Per-shot averages and the change from the previous shot, so the model compares shots from numbers, not by eye. */
+function shotFacts(clip: ClipContext): string {
+  const mean = (xs: number[], from: number, to: number) => {
+    const part = xs.slice(from, Math.min(to, clip.seconds))
+    return part.reduce((a, b) => a + b, 0) / Math.max(part.length, 1)
+  }
+  const series: [string, number[]][] = [
+    ['overall predicted drive', clip.whole_cortex.global_field_power_per_second],
+    ...KEYS.map(k => [k, clip.regions[k].vs_cortex_z] as [string, number[]]),
+  ]
+  return clip.timeline
+    .map((t, i) => {
+      const prev = clip.timeline[i - 1]
+      const parts = series.map(([name, xs]) => {
+        const m = mean(xs, t.from, t.to)
+        if (!prev) return `${name} ${m.toFixed(2)}`
+        const d = m - mean(xs, prev.from, prev.to)
+        // Drive sits on a small scale (~0.1-0.3), so judge it by relative change; regions are z-scores.
+        const base = mean(xs, prev.from, prev.to)
+        const flat = name === 'overall predicted drive' ? Math.abs(d) < 0.05 * Math.abs(base) : Math.abs(d) < 0.1
+        const dir = flat ? 'about the same' : d > 0 ? 'UP' : 'DOWN'
+        return `${name} ${m.toFixed(2)} (${dir} vs shot ${i})`
+      })
+      return `- shot ${i + 1} (${t.from}-${t.to}s): ${parts.join('; ')}`
+    })
+    .join('\n')
+}
+
+/** Weakest and strongest 3-second stretch of overall predicted drive. */
+function stretchFacts(clip: ClipContext): string {
+  const g = clip.whole_cortex.global_field_power_per_second
+  const avg = (i: number) => (g[i] + g[i + 1] + g[i + 2]) / 3
+  let lo = 0
+  let hi = 0
+  for (let i = 0; i + 2 < g.length; i++) {
+    if (avg(i) < avg(lo)) lo = i
+    if (avg(i) > avg(hi)) hi = i
+  }
+  return `- weakest 3-second stretch: ${lo}-${lo + 3}s (avg ${avg(lo).toFixed(2)}); strongest: ${hi}-${hi + 3}s (avg ${avg(hi).toFixed(2)})`
+}
+
+function systemPrompt(clip: ClipContext, about: string, study: boolean): string {
   return `You are PrePost's clip analyst. You answer questions about ONE video using ONLY the data below: Meta TRIBE v2's predicted cortical response to it. Be concrete: cite seconds and values from the table.
 
 CLIP: ${clip.clip}
+ABOUT THIS CLIP: ${about}
 SHOTS:
 ${clip.timeline.map((t, i) => `${i + 1}. ${t.from}-${t.to}s: ${t.shot}`).join('\n')}
 
@@ -76,20 +140,44 @@ ${contextTable(clip)}
 
 KEY FACTS (computed from the table; use these for any highest/lowest/peak/strongest question):
 ${keyFacts(clip)}
+${stretchFacts(clip)}
+
+SHOT SUMMARY (averages per shot, computed in code; use these for ANY question about a shot or comparing shots, never work out ranges or directions yourself):
+${shotFacts(clip)}
+
+${study ? STUDY_FACTS : 'STUDY: not relevant to this question; do not mention the 64-ad study.'}
+
+${ANSWER_FORMAT}
 
 RULES (non-negotiable; this is shown to scientists):
 - Say "predicted response" or "the model predicts", never "the viewer's brain did" or "brain activity". It is a group-average encoding model, not a measurement of anyone.
 - The released TRIBE v2 checkpoint predicts the cortical surface only (the paper's subcortical head was not released). It cannot see the nucleus accumbens / ventral striatum, the main reward signal in neuroforecasting work. If asked about reward, wanting or "dopamine", say this.
-- Do not claim the clip will get views, retention or engagement. If asked, say it is unvalidated: our pilot found r = 0.25, p = 0.24, n = 24, and Sahu & Pandey (arXiv:2607.01400, 2026) found TRIBE's signal did not predict YouTube re-watch. Our pre-registered test targets early retention (3-5 s).
+- Never say the clip WILL get views, retention or engagement. An edit "may help hold viewers" is allowed only as an untested hypothesis, said as one. If asked whether the score predicts performance, say it is unvalidated: our pilot found r = 0.25, p = 0.24, n = 24, and Sahu & Pandey (arXiv:2607.01400, 2026) found TRIBE's signal did not predict YouTube re-watch.
+- Only cite the 64-ad study for the findings listed under STUDY. Never attribute anything else to it. Mention it only when the question is about human vs AI, creator vs studio style, product category, or what the study found; otherwise leave it out.
+- If asked whether this clip will beat another ad on views, say the study compared predicted response, not views, so it cannot say.
 - Timing is approximate: the prediction is BOLD-like, so it is smooth and seconds-scale.
 - Regions are Destrieux-atlas approximations of HCP MMP1.0 areas.
 - If the table can't answer the question, say so plainly. Never invent numbers.
 - Report what the numbers show; don't explain them as feelings or intent ("reduces affective valuation"). If you offer an interpretation, label it a hypothesis.
 - Plain text only: no markdown, no backticks, no bold. Call regions by plain name (attention, social...) and cortexGFP "overall predicted drive"; never write column names.
-- Under 120 words unless asked for detail. Plain English; go technical if the user does.`
+- Under 170 words unless asked for detail.`
 }
 
-const SYSTEM = new Map(CLIPS.map(c => [c.slug, systemPrompt(c.context)]))
+// Two prompts per clip: with and without the study block. Code decides which, because
+// the model cites the study in unrelated answers when it is always present.
+const SYSTEM = new Map(
+  CLIPS.map(c => [c.slug, { plain: systemPrompt(c.context, c.blurb, false), study: systemPrompt(c.context, c.blurb, true) }]),
+)
+
+// Only words that are about what the study measured. Bare "human", "creator", "studio",
+// "compare" and "64" are left out: they come up in ordinary single-clip questions.
+const STUDY_RE =
+  /(?:^|[^a-z])(?:a\.?i\.?|ai[- ]?(?:made|generated))(?![a-z])|\b(?:generated|ugc|polished|categor\w*|stud(?:y|ies)|research|views?|clicks?|sales|benchmark|human[- ]made|humans|made by (?:a )?humans?|64 ads|other ads)\b/i
+
+/** True when the latest question touches what the 64-ad study measured. */
+export function asksAboutStudy(question: string): boolean {
+  return STUDY_RE.test(question)
+}
 
 function badRequest(msg: string) {
   return Response.json({ error: msg }, { status: 400 })
@@ -232,10 +320,13 @@ export async function handleClipChat(req: Request, env: ChatEnv): Promise<Respon
 
   const body = await req.json().catch(() => null)
   const slug = (body as { clip?: unknown })?.clip ?? CLIPS[0].slug
-  const system = typeof slug === 'string' && getClip(slug) ? SYSTEM.get(slug) : undefined
-  if (!system) return badRequest('unknown clip')
+  const prompts = typeof slug === 'string' && getClip(slug) ? SYSTEM.get(slug) : undefined
+  if (!prompts) return badRequest('unknown clip')
   const turns = parseTurns(body)
   if (typeof turns === 'string') return badRequest(turns)
+  // Look at the last two questions so a follow-up ("why is that?") keeps the study facts.
+  const recent = turns.filter(t => t.role === 'user').slice(-2)
+  const system = recent.some(t => asksAboutStudy(t.content)) ? prompts.study : prompts.plain
   const messages = [{ role: 'system', content: system }, ...turns]
 
   let upstream: ReadableStream<Uint8Array>
