@@ -129,13 +129,23 @@ scores_df = pd.read_csv(SCORES_CSV)
 # Files scored while the scorer briefly used a lagged hook window (predicted s 4-8,
 # reverted in PR #22) have hook_window_n up to 4; refuse those too, since their
 # `_hook` columns are not predicted s 0-3.
+# Explicit opt-in to run the analysis on the legacy (pre-v0.5) published scores.csv so an
+# outside reader can reproduce the published numbers. The guard stays ON by default; the
+# opt-in never applies to files that DO carry hook_window_n (the lagged-window check below
+# still fires for those), and it prints a banner so the output cannot be mistaken for a
+# v0.5-conformant run. See research/REPRODUCE.md.
+ALLOW_LEGACY_SCORES = os.environ.get('TRIBE_ALLOW_LEGACY_SCORES', '') == '1'
 if 'hook_window_n' not in scores_df.columns:
-    raise SystemExit(
-        f'{SCORES_CSV} predates pre-registration v0.5 (no hook_window_n column): its '
-        'ROI masks are index ranges. Rescore from the saved *_preds.npy with the '
-        'current scorer before running this analysis.'
-    )
-if scores_df['hook_window_n'].max() > 3:
+    if not ALLOW_LEGACY_SCORES:
+        raise SystemExit(
+            f'{SCORES_CSV} predates pre-registration v0.5 (no hook_window_n column): its '
+            'ROI masks are index ranges. Rescore from the saved *_preds.npy with the '
+            'current scorer before running this analysis. To reproduce the PUBLISHED '
+            'legacy numbers instead, set TRIBE_ALLOW_LEGACY_SCORES=1 (see research/REPRODUCE.md).'
+        )
+    print('*** LEGACY MODE: scores file has no hook_window_n (pre-v0.5 index-range ROI masks). '
+          'Output reproduces the published pilot numbers and is NOT a v0.5-conformant run. ***')
+elif scores_df['hook_window_n'].max() > 3:
     raise SystemExit(
         f'{SCORES_CSV} was scored with the reverted lagged hook window (predicted s 4-8). '
         'Rescore from the saved *_preds.npy with the current scorer.'
