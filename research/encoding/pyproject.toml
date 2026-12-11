@@ -1,0 +1,30 @@
+[project]
+name = "bmd-encoding"
+version = "0.1.0"
+description = "Step-1 voxelwise encoding models on the BOLD Moments Dataset (frozen features + ridge)"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "himalaya>=0.4.6",
+    "scikit-learn>=1.4",
+    "hcp-utils>=0.1.0",  # used only as a carrier for its atlas .npz files; never imported (broken on nibabel 5)
+]
+
+[project.optional-dependencies]
+text = ["sentence-transformers>=3.0"]
+video = ["torch>=2.5", "transformers>=4.45", "opencv-python-headless>=4.10", "pillow>=10.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+bmd-encode = "bmd_encoding.run:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bmd_encoding"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
