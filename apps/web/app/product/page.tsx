@@ -46,7 +46,7 @@ const AUDIENCES = [
   {
     label: 'For creators',
     title: 'Check a draft before you send it',
-    body: 'See which second the predicted brain response dips while you can still change the cut.',
+    body: 'See the second where the predicted brain response dips, while you can still change the cut.',
     points: ['Built for one person on a phone', 'A read on the whole clip, not just the first three seconds', 'Plain-English notes you can act on'],
   },
   {
