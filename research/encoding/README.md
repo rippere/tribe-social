@@ -44,12 +44,43 @@ cd research/encoding
 uv venv && uv pip install -e '.[dev,text]'      # add ,video for DINOv2
 ./download_bmd.sh data/bold_moments 1           # ~3 GB for one subject
 export BMD_ROOT=data/bold_moments
-.venv/bin/python -m pytest -q                   # 18 synthetic-data tests
+.venv/bin/python -m pytest -q                   # 27 synthetic-data tests
 .venv/bin/bmd-encode --subject 1 --features labels
 .venv/bin/bmd-encode --subject 1 --features text
 ```
 
 Each run writes `outputs/sub-XX_<features>/{summary.json, r.npy, vertex_index.npy}`. `summary.json` also reports `frac_alpha_at_grid_edge` (0.0 for both sub-01 runs; if it's well above 0, widen the alpha grid). Features are cached under `cache/`, keyed by a hash of the feature model, its parameters and the annotation file. The exit code is non-zero if any check fails. A fit takes about 1 minute on CPU.
+
+## Across subjects: the pass rule
+
+Gate A3 asks one question: does the same network ordering hold in every subject? The rule below was written, and committed with `bmd_encoding/across.py` (constants at the top), before any multi-subject run on real data. Only sub-01 had been fitted when it was written. If the rule ever changes, the change goes in its own commit that says why, before the data it will be applied to has been looked at.
+
+```bash
+./download_bmd.sh data/bold_moments 1 2 3 4 5 6 7 8 9 10   # about 30 GB
+.venv/bin/bmd-encode-all --features labels                  # subjects 1-10 by default
+.venv/bin/bmd-encode-all --subjects 1 2 3 --features text
+```
+
+Each subject is fitted and checked exactly as `bmd-encode` does, into `outputs/sub-XX_<features>/`. Then `outputs/across_subjects.json` gets:
+
+- `per_subject`: each subject's mean r, its own checks, and mean r per Cole-Anticevic network (or the error if it could not be fitted).
+- `network_rank_spearman`: the statistic below, with every pairwise rho, each subject's mean rho with the others, the permutation p and null, and the consensus order.
+- `pass`: true or false, with `criteria` showing which part failed.
+
+**The statistic.** Within each subject, rank the 12 Cole-Anticevic networks by mean test r over their cortical vertices. Compare every pair of subjects with Spearman's rho on those ranks. Report the mean over pairs.
+
+**The rule.** `pass` is true only if all four hold:
+
+| # | Criterion | Threshold | Why this number |
+|---|---|---|---|
+| 1 | Every requested subject (at least 3) was fitted and passed its own checks | all of them | A subject whose pipeline fails its nulls can't vouch for an ordering. A subject that errors counts as a fail, not a skip. |
+| 2 | Mean pairwise Spearman rho | ≥ 0.70 | Strong agreement on 12 items, well clear of the null (mean 0). |
+| 3 | Each subject's mean rho with the others | ≥ 0.50 | Stops a high mean hiding one subject that disagrees. 0.50 is about the one-sided p = 0.05 critical rho for one pair at n = 12. |
+| 4 | Permutation p: shuffle each subject's network labels independently, 10,000 times, seed 0 | < 0.01 | The agreement must be unlikely by chance. |
+
+A fail is a result, not a bug to tune away. It gets reported as it lands.
+
+**Tested on planted data** (`tests/test_across.py`): three fake subjects with the same planted network order give mean rho = 1.0 and pass; three with near-independent planted orders give |rho| < 0.5 and fail; a missing subject fails the gate without crashing the run.
 
 ### Video features (needs a human step)
 
@@ -69,6 +100,6 @@ uv pip install -e '.[video]'
 ## Next
 
 1. Video features, once the stimulus set is downloaded.
-2. Repeat across all 10 subjects (~30 GB).
+2. Repeat across all 10 subjects (~30 GB) with `bmd-encode-all`, judged by the pass rule above.
 3. The brain-alignment experiment: does aligning a vision model to TRIBE v2's synthetic responses beat plain feature distillation? It reuses this pipeline as the real-fMRI arm.
 4. The VIBE reproduction (research doc §7, step 2).
