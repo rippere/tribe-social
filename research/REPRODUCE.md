@@ -31,6 +31,15 @@ Composite r:
 (Figure 1's panel B shows `r = 0.255, p = 0.2290`.) The opt-in only skips the "no
 `hook_window_n`" check; a file that has `hook_window_n` > 3 (lagged hook window) is still refused.
 
+The run also re-renders figures in `research/`: it overwrites the tracked
+`figure1_correlation_panel.{png,pdf}` (the bytes depend on the matplotlib/font environment)
+and writes untracked `figure2_roi_deepdive.{png,pdf}`. To leave the tree clean afterwards:
+
+```bash
+git checkout -- research/figure1_correlation_panel.png research/figure1_correlation_panel.pdf
+rm -f research/figure2_roi_deepdive.png research/figure2_roi_deepdive.pdf
+```
+
 ## 2. Web-app corpus builder: `apps/api/scripts/build_corpus_json.py`
 
 ```bash
