@@ -68,7 +68,7 @@ export default function AboutPage() {
           <p className="mt-6 max-w-2xl text-[16px] leading-[26px] text-ink/80">
             Short videos are won or lost in seconds, and feedback on a draft is usually gut feel. We give creators and
             reviewers a second-by-second read they can point at. We also publish our own evidence, including a first
-            pilot that didn&apos;t prove the link to engagement (r = 0.25, p = 0.24, 24 videos), and we call PrePost a
+            pilot that didn&apos;t prove the link to engagement (r = 0.26, p = 0.23, 24 videos), and we call PrePost a
             diagnostic until a{' '}
             <Link href="/science" className="text-ink underline underline-offset-4">
               pre-registered test

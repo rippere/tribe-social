@@ -17,7 +17,7 @@ const FAQS = [
   },
   {
     q: 'How accurate is it?',
-    a: 'For predicting engagement, it isn’t proven. In our first 24-video pilot the link was weak and could have been chance (r = 0.25, p = 0.24), and an outside study (arXiv:2607.01400) found the same model’s signal didn’t predict YouTube re-watching. That’s why we call it a diagnostic. Our pre-registered hook test, 72 clips run as budget-matched ads, will give a clearer answer.',
+    a: 'For predicting engagement, it isn’t proven. In our first 24-video pilot the link was weak and could have been chance (r = 0.26, p = 0.23), and an outside study (arXiv:2607.01400) found the same model’s signal didn’t predict YouTube re-watching. That’s why we call it a diagnostic. Our pre-registered hook test, 72 clips run as budget-matched ads, will give a clearer answer.',
   },
   {
     q: 'Whose brain is it predicting?',

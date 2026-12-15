@@ -52,7 +52,7 @@ This repository is public. Two standing rules:
 
 - **No credentials, ever** — see above.
 - **Claims carry their uncertainty.** The core hypothesis is unvalidated and the pilot
-  evidence runs against it (r = 0.25, p = 0.24, n = 24; plus arXiv:2607.01400). Any
+  evidence runs against it (r = 0.26, p = 0.23, n = 24, source: `research/REPRODUCE.md`; plus arXiv:2607.01400). Any
   statement about what a score predicts travels with its effect size, CI, and sample
   limits. Do not let docs drift back toward marketing language.
 - **Licensing:** this code is Apache-2.0; TRIBE v2 is CC-BY-NC-4.0 and the Apache grant

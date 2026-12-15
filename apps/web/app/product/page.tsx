@@ -151,7 +151,7 @@ export default function ProductPage() {
         <p className="mx-auto mt-8 max-w-2xl text-center text-[13px] leading-5 text-muted">
           PrePost predicts an average brain, not your audience, and it doesn&apos;t predict views. Whether the read
           tracks engagement isn&apos;t proven yet: in our first 24-video pilot the link was weak and could have been chance
-          (r = 0.25, p = 0.24). A{' '}
+          (r = 0.26, p = 0.23). A{' '}
           <Link href="/science" className="text-ink underline-offset-4 hover:underline">
             larger test
           </Link>{' '}

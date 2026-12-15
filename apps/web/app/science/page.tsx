@@ -104,7 +104,7 @@ export default function SciencePage() {
           </li>
           <li>
             <strong className="font-medium text-ink">Our first pilot did not show a reliable link to engagement.</strong>{' '}
-            Across 24 videos, the correlation between the read and engagement was r = 0.25 with p = 0.24. That is weak,
+            Across 24 videos, the correlation between the read and engagement was r = 0.26 with p = 0.23. That is weak,
             and with only 24 videos it could easily be chance. It neither proves nor rules out a real effect.
           </li>
           <li>
