@@ -46,7 +46,7 @@ const AUDIENCES = [
   {
     label: 'For creators',
     title: 'Check a draft before you send it',
-    body: 'Find the second that loses a viewer while you can still fix it, then send a cut you can stand behind.',
+    body: 'See which second the predicted brain response dips while you can still change the cut.',
     points: ['Built for one person on a phone', 'A read on the whole clip, not just the first three seconds', 'Plain-English notes you can act on'],
   },
   {
@@ -153,9 +153,9 @@ export default function ProductPage() {
           tracks engagement isn&apos;t proven yet: in our first 24-video pilot the link was weak and could have been chance
           (r = 0.25, p = 0.24). A{' '}
           <Link href="/science" className="text-ink underline-offset-4 hover:underline">
-            larger pre-registered test
+            larger test
           </Link>{' '}
-          is under way.
+          is pre-registered, not yet run.
         </p>
       </section>
 

@@ -29,16 +29,17 @@ export default function HomePage() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-3 text-[14px] text-ink shadow-[var(--shadow-hairline)] transition-colors hover:bg-fill"
           >
-            Validation study under way · Read the plan
+            Validation study pre-registered, not yet run · Read the plan
             <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-fill text-[11px]">
               ↗
             </span>
           </a>
 
-          <h1 className="type-h1 mt-6 text-ink md:mt-8">Know where a creator draft loses people, before it posts.</h1>
+          <h1 className="type-h1 mt-6 text-ink md:mt-8">See an average brain&apos;s predicted response to a draft, second by second.</h1>
           <p className="type-lead mx-auto mt-5 max-w-xl lg:mx-0 lg:max-w-[460px]">
-            For agencies and brands reviewing creator video. PrePost predicts how an average viewer&apos;s brain responds
-            to each second of a draft, then tells your team in plain English which moment to fix.
+            For agencies and brands reviewing creator video. PrePost runs Meta&apos;s TRIBE v2 model to predict how an
+            average brain responds to each second of a draft. It&apos;s a research diagnostic: it doesn&apos;t predict
+            views, and whether the read tracks engagement isn&apos;t proven.
           </p>
 
           <div className="mt-7 flex justify-center gap-2 md:mt-8 lg:justify-start">

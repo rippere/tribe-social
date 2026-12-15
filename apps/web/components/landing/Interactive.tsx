@@ -13,7 +13,7 @@ const FAQS = [
   },
   {
     q: 'Does this predict views or virality?',
-    a: 'No. It predicts how an average brain responds to a video. Whether that relates to views is exactly what our current study is testing.',
+    a: 'No. It predicts how an average brain responds to a video. Whether that relates to views is what our pre-registered study will test. It hasn’t run yet.',
   },
   {
     q: 'How accurate is it?',

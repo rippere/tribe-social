@@ -15,7 +15,7 @@ export function GET() {
     '',
     `${SITE_NAME} is a research preview from a six-person student team. It is aimed at agency and brand teams who review creator video drafts. It predicts how an average viewer's brain responds to a short video, second by second, using Meta FAIR's TRIBE v2 model. It does not scan anyone and does not forecast views.`,
     '',
-    'Evidence so far: a 24-video pilot found r = 0.25, p = 0.24 between the brain read and engagement, which is not significant. A pre-registered test will decide whether the read adds anything. TRIBE v2 is licensed CC BY-NC 4.0, so nothing is for sale.',
+    'Evidence so far: a 24-video pilot found r = 0.25, p = 0.24 between the brain read and engagement, which is not significant. A pre-registered test, not yet run, will decide whether the read adds anything. TRIBE v2 is licensed CC BY-NC 4.0, so nothing is for sale.',
     '',
     '## Pages',
     '',
