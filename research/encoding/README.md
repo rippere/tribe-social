@@ -44,7 +44,7 @@ cd research/encoding
 uv venv && uv pip install -e '.[dev,text]'      # add ,video for DINOv2
 ./download_bmd.sh data/bold_moments 1           # ~3 GB for one subject
 export BMD_ROOT=data/bold_moments
-.venv/bin/python -m pytest -q                   # 27 synthetic-data tests
+.venv/bin/python -m pytest -q                   # 29 synthetic-data tests
 .venv/bin/bmd-encode --subject 1 --features labels
 .venv/bin/bmd-encode --subject 1 --features text
 ```
@@ -81,6 +81,25 @@ Each subject is fitted and checked exactly as `bmd-encode` does, into `outputs/s
 A fail is a result, not a bug to tune away. It gets reported as it lands.
 
 **Tested on planted data** (`tests/test_across.py`): three fake subjects with the same planted network order give mean rho = 1.0 and pass; three with near-independent planted orders give |rho| < 0.5 and fail; a missing subject fails the gate without crashing the run.
+
+### Results, all 10 subjects (`text` and `labels`)
+
+Run on the real BOLD Moments betas for subjects 1-10, with the rule above unchanged:
+
+```bash
+./download_bmd.sh data/bold_moments 1 2 3 4 5 6 7 8 9 10
+.venv/bin/bmd-encode-all --subjects 1 2 3 4 5 6 7 8 9 10 --features text   --out results/text
+.venv/bin/bmd-encode-all --subjects 1 2 3 4 5 6 7 8 9 10 --features labels --out results/labels
+.venv/bin/bmd-across-table results/text/across_subjects.json results/labels/across_subjects.json --readme README.md
+```
+
+`results/<features>/across_subjects.json` and each subject's `summary.json` are committed; the `r.npy` maps are not. The tables below are written by `bmd-across-table` (`bmd_encoding/report.py`) from those JSON files. Don't edit them by hand. "Worst |null| r" is the largest absolute mean r over the three shuffle refits and the random-feature null, which is the number each subject's `nulls_near_zero` check tests against 1/√102 ≈ 0.099.
+
+<!-- across-table:text:start -->
+<!-- across-table:text:end -->
+
+<!-- across-table:labels:start -->
+<!-- across-table:labels:end -->
 
 ### Video features (needs a human step)
 

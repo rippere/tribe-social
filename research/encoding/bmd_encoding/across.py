@@ -94,6 +94,11 @@ def _rank_corr(ranks: np.ndarray) -> np.ndarray:
         return np.corrcoef(ranks)
 
 
+def _worst_abs_null(nulls: dict) -> float:
+    """Largest |mean r| over the shuffle and random-feature nulls (the number checks.verdict tests)."""
+    return float(max(abs(v) for v in nulls["shuffle_mean_r_reliable"] + [nulls["random_features_mean_r_reliable"]]))
+
+
 def across_verdict(per_subject: dict[str, dict], stat: dict | None, n_requested: int) -> dict:
     """Apply PASS_RULE. per_subject maps subject -> {"ok": bool, "checks_pass": bool, ...}."""
     crit = {
@@ -131,6 +136,8 @@ def run_all(bmd_root: Path, subjects: list[int], feature_set: str, out_dir: Path
             "mean_r_reliable": summary["mean_r_reliable"],
             "checks": summary["checks"],
             "checks_pass": bool(summary["checks"]["all_pass"]),
+            "nulls": summary["nulls"],
+            "worst_abs_null": _worst_abs_null(summary["nulls"]),
             "network_mean_r": {k: v["mean_r"] for k, v in rois.items()},
             "summary": str(Path(out_dir) / f"sub-{s:02d}_{feature_set}" / "summary.json"),
         }
