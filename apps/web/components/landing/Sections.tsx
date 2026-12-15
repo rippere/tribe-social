@@ -86,8 +86,8 @@ export function HowItWorks() {
           <p>
             It predicts an average brain, not your audience, and it doesn&apos;t predict views. Whether the read
             tracks real engagement is not proven: in our first 24-video pilot the link was weak and could have been
-            chance (r = 0.25, p = 0.24). So we offer it as a diagnostic, not a forecast, and a larger pre-registered
-            test is under way. We&apos;ll publish the answer either way.
+            chance (r = 0.25, p = 0.24). So we offer it as a diagnostic, not a forecast. A larger test is
+            pre-registered, not yet run. We&apos;ll publish the answer either way.
           </p>
           <Link href="/science" className="btn-secondary btn-sm mt-5 self-start">
             How we&apos;re testing it
@@ -152,9 +152,10 @@ export function Science() {
     <section id="science" className="mx-auto max-w-[1232px] px-6 pt-20 md:pt-32 text-center">
       <h2 className="type-h2 text-ink">The science, in the open</h2>
       <p className="type-lead mx-auto mt-4 max-w-2xl">
-        We&apos;re running a pre-registered test: 72 short videos, each with one of four openings, run as ads with equal
-        budgets. It checks whether the brain read predicts which openings keep people watching past three seconds. The
-        plan was written before any data came in, and we&apos;ll publish the result whether it works or not.
+        We&apos;ve pre-registered a test that hasn&apos;t run yet: 72 short videos, each with one of four openings, run as
+        ads with equal budgets. It will check whether the brain read predicts which openings keep people watching past
+        three seconds. The plan was written before any data came in, and we&apos;ll publish the result whether it works or
+        not.
       </p>
       <Link href="/science" className="btn-secondary btn-lg mt-8">
         Read the science
