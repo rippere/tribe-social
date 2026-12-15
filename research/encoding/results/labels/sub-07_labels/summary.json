@@ -1,0 +1,90 @@
+{
+  "subject": 7,
+  "feature_set": "labels",
+  "n_features": 893,
+  "n_vertices": 58829,
+  "n_reliable": 24795,
+  "reliable_nc_threshold_pct": 10.0,
+  "median_r_all": 0.04059291258454323,
+  "mean_r_reliable": 0.11084820330142975,
+  "top_decile_r_reliable": 0.33928754925727844,
+  "median_noise_normalized_r_reliable": 0.1924937516450882,
+  "frac_alpha_at_grid_edge": 0.0,
+  "nulls": {
+    "shuffle_mean_r_reliable": [
+      -0.029774507507681847,
+      0.004226547200232744,
+      0.0033431544434279203
+    ],
+    "random_features_mean_r_reliable": -0.009853541851043701
+  },
+  "rois": {
+    "Posterior-Multimodal": {
+      "n": 954,
+      "mean_r": 0.2525367736816406,
+      "p90_r": 0.4991858899593353
+    },
+    "Visual2": {
+      "n": 6787,
+      "mean_r": 0.2016715258359909,
+      "p90_r": 0.4510556161403656
+    },
+    "Dorsal-attention": {
+      "n": 3807,
+      "mean_r": 0.0951356515288353,
+      "p90_r": 0.28733208775520325
+    },
+    "Visual1": {
+      "n": 2148,
+      "mean_r": 0.05556768178939819,
+      "p90_r": 0.2040581852197647
+    },
+    "Language": {
+      "n": 3231,
+      "mean_r": 0.05238844454288483,
+      "p90_r": 0.20184527337551117
+    },
+    "Ventral-Multimodal": {
+      "n": 1158,
+      "mean_r": 0.047906823456287384,
+      "p90_r": 0.23170050978660583
+    },
+    "Cingulo-Opercular": {
+      "n": 9102,
+      "mean_r": 0.04246729239821434,
+      "p90_r": 0.18837931752204895
+    },
+    "Somatomotor": {
+      "n": 10107,
+      "mean_r": 0.022177187725901604,
+      "p90_r": 0.1564682275056839
+    },
+    "Frontoparietal": {
+      "n": 8222,
+      "mean_r": 0.019699126482009888,
+      "p90_r": 0.1598339080810547
+    },
+    "Default": {
+      "n": 10962,
+      "mean_r": 0.017101909965276718,
+      "p90_r": 0.15274134278297424
+    },
+    "Auditory": {
+      "n": 1633,
+      "mean_r": 0.01425190269947052,
+      "p90_r": 0.13971906900405884
+    },
+    "Orbito-Affective": {
+      "n": 718,
+      "mean_r": -0.0020751289557665586,
+      "p90_r": 0.11969279497861862
+    }
+  },
+  "checks": {
+    "nulls_near_zero": true,
+    "real_beats_nulls": false,
+    "visual_beats_somatomotor": true,
+    "all_pass": false
+  },
+  "seconds": 120.8
+}
