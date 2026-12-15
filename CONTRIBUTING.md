@@ -49,7 +49,7 @@ The API selects its backend from the environment — `POD_URL` → warm pod, `RU
 
 ## Pull requests
 
-- Branch from `master`. Keep one concern per PR.
+- Branch from `main`. Keep one concern per PR.
 - Run `pytest` in `apps/api` if you touched the API; run the research demo if you touched scoring.
 - Describe what you changed **and what you verified** — "tests pass" is weaker than "ran the corpus scoring end-to-end and the composite matched the previous run to 4dp."
 - If your change affects the science (scoring, ROI extraction, correlation analysis, the protocol), say explicitly how it changes what can be claimed.

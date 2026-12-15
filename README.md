@@ -130,7 +130,7 @@ Full detail: [`docs/CODEMAPS/data.md`](docs/CODEMAPS/data.md) and [`docs/CODEMAP
 | Phase 0 — TRIBE v2 inference on RunPod | Complete |
 | Phase 1a — 24-video pilot corpus collected + scored | Complete |
 | Phase 1b — correlation vs. engagement | Complete — **go/no-go gate NOT cleared** (r = 0.25, p = 0.24) |
-| Phase 2 — hardened incremental-validity study | Designed, not run — see [the protocol](docs/VALIDATION-PROTOCOL-AND-ROADMAP.md) |
+| Phase 2 — hook test (pre-registered, v0.5) | Designed, not run — see [the pre-registration](research/PREREGISTRATION.md) |
 
 ---
 
