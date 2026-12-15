@@ -73,7 +73,7 @@ Feature models. A "Yes" covers the license only. It says nothing about the train
 - **Enigma Project / OmniMouse** (Tolias, Stanford): mouse visual cortex, not human. Low relevance.
 - **Meta "Digital Brain Project"** (Apr 2026): a separate effort, about 15k hours of precision fMRI.
 - **Algonauts 2027** (with CNeuroMod): fMRI recorded while people play video games. Launched end of 2026, runs to summer 2027, showcase at CCN 2027. https://neurostars.org/t/algonauts-project-2027-challenge/36372
-- **Benchmarks:** Algonauts 2025 (Pearson r per parcel). Its post-challenge leaderboards are still open: Codabench competitions 9482 (in-distribution) and 9483 (OOD) show their phase as "Current" until 2075 (checked 2026-12-15). and Brain-Score (MIT license). Caveat: an ICLR 2026 paper argues that alignment benchmarks discriminate poorly between models. https://arxiv.org/html/2604.21780
+- **Benchmarks:** Algonauts 2025 (Pearson r per parcel). Its post-challenge leaderboards are still open: Codabench competitions 9482 (in-distribution) and 9483 (OOD) show their phase as "Current" until 2075 (checked 2026-12-15). Brain-Score is another option (MIT license). Caveat: an ICLR 2026 paper argues that alignment benchmarks discriminate poorly between models. https://arxiv.org/html/2604.21780
 
 ## 4. Non-fMRI data routes
 
