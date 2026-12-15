@@ -57,6 +57,46 @@ def _sha1(path: Path) -> str:
     return hashlib.sha1(Path(path).read_bytes()).hexdigest()
 
 
+def fit_subject(bmd_root: Path, subject: int, feature_set: str, out_dir: Path, cache_dir: Path,
+                stimuli_dir: Path | None = None, backend: str = "numpy", n_perm: int = 3,
+                skip_checks: bool = False, verbose: bool = True) -> dict:
+    """Fit, check and save one subject. Writes out_dir/sub-XX_<features>/ and returns its summary."""
+    log = print if verbose else (lambda *a, **k: None)
+    t0 = time.time()
+    subj = data.load_subject(bmd_root, subject)
+    log(f"sub-{subject:02d}: train {subj.y_train.shape}, test {subj.y_test.shape} "
+        f"({time.time() - t0:.0f}s)")
+    x_train, x_test = build_features(feature_set, bmd_root, subj.train_ids, subj.test_ids,
+                                     stimuli_dir, cache_dir)
+    log(f"features[{feature_set}]: {x_train.shape[1]} dims")
+
+    fit_kw = dict(backend=backend)
+    res = model.fit_and_score(x_train, subj.y_train, x_test, subj.y_test, **fit_kw)
+    summary = {"subject": subject, "feature_set": feature_set, "n_features": int(x_train.shape[1]),
+               **model.summarize(res.r, subj.nc_test),
+               "frac_alpha_at_grid_edge": float(np.isin(res.best_alphas, model.DEFAULT_ALPHAS[[0, -1]]).mean())}
+    if not skip_checks:
+        nulls = checks.null_checks(x_train, subj.y_train, x_test, subj.y_test, subj.nc_test,
+                                   n_perm=n_perm, **fit_kw)
+        rois = checks.roi_table(res.r, subj.vertex_index)
+        summary.update(nulls=nulls, rois=rois,
+                       checks=checks.verdict(summary["mean_r_reliable"], nulls, rois, n_test=len(x_test)))
+    summary["seconds"] = round(time.time() - t0, 1)
+
+    out = Path(out_dir) / f"sub-{subject:02d}_{feature_set}"
+    out.mkdir(parents=True, exist_ok=True)
+    np.save(out / "r.npy", res.r)
+    np.save(out / "vertex_index.npy", subj.vertex_index)
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    log(json.dumps({k: v for k, v in summary.items() if k != "rois"}, indent=2))
+    if summary.get("rois"):
+        log("ROI (Cole-Anticevic network)   mean_r   p90_r")
+        for name, v in summary["rois"].items():
+            log(f"  {name:<28} {v['mean_r']:+.3f}  {v['p90_r']:+.3f}")
+    log(f"-> {out}")
+    return summary
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--bmd-root", type=Path, default=os.environ.get("BMD_ROOT"),
@@ -73,38 +113,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.bmd_root is None:
         p.error("--bmd-root or BMD_ROOT is required")
 
-    t0 = time.time()
-    subj = data.load_subject(args.bmd_root, args.subject)
-    print(f"sub-{args.subject:02d}: train {subj.y_train.shape}, test {subj.y_test.shape} "
-          f"({time.time() - t0:.0f}s)")
-    x_train, x_test = build_features(args.features, args.bmd_root, subj.train_ids, subj.test_ids,
-                                     args.stimuli_dir, args.cache)
-    print(f"features[{args.features}]: {x_train.shape[1]} dims")
-
-    fit_kw = dict(backend=args.backend)
-    res = model.fit_and_score(x_train, subj.y_train, x_test, subj.y_test, **fit_kw)
-    summary = {"subject": args.subject, "feature_set": args.features, "n_features": int(x_train.shape[1]),
-               **model.summarize(res.r, subj.nc_test),
-               "frac_alpha_at_grid_edge": float(np.isin(res.best_alphas, model.DEFAULT_ALPHAS[[0, -1]]).mean())}
-    if not args.skip_checks:
-        nulls = checks.null_checks(x_train, subj.y_train, x_test, subj.y_test, subj.nc_test,
-                                   n_perm=args.n_perm, **fit_kw)
-        rois = checks.roi_table(res.r, subj.vertex_index)
-        summary.update(nulls=nulls, rois=rois,
-                       checks=checks.verdict(summary["mean_r_reliable"], nulls, rois, n_test=len(x_test)))
-    summary["seconds"] = round(time.time() - t0, 1)
-
-    out = args.out / f"sub-{args.subject:02d}_{args.features}"
-    out.mkdir(parents=True, exist_ok=True)
-    np.save(out / "r.npy", res.r)
-    np.save(out / "vertex_index.npy", subj.vertex_index)
-    (out / "summary.json").write_text(json.dumps(summary, indent=2))
-    print(json.dumps({k: v for k, v in summary.items() if k != "rois"}, indent=2))
-    if summary.get("rois"):
-        print("ROI (Cole-Anticevic network)   mean_r   p90_r")
-        for name, v in summary["rois"].items():
-            print(f"  {name:<28} {v['mean_r']:+.3f}  {v['p90_r']:+.3f}")
-    print(f"-> {out}")
+    summary = fit_subject(args.bmd_root, args.subject, args.features, out_dir=args.out, cache_dir=args.cache,
+                          stimuli_dir=args.stimuli_dir, backend=args.backend, n_perm=args.n_perm,
+                          skip_checks=args.skip_checks)
     return 0 if summary.get("checks", {}).get("all_pass", True) else 1
 
 
