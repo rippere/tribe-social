@@ -3,6 +3,11 @@
     bmd-encode --bmd-root data/bold_moments --subject 1 --features labels
     bmd-encode --bmd-root data/bold_moments --subject 1 --features text
     bmd-encode --bmd-root data/bold_moments --subject 1 --features video --stimuli-dir data/bmd_stimuli
+    bmd-encode --bmd-root data/bold_moments --subject 1 --features text+video --stimuli-dir data/bmd_stimuli
+    bmd-encode --bmd-root data/bold_moments --check-stimuli --stimuli-dir data/bmd_stimuli   # validate only
+
+Any video feature set first checks that --stimuli-dir holds a clip for every annotation id,
+and exits 2 naming the missing ones before loading a model or any betas.
 """
 from __future__ import annotations
 
@@ -10,6 +15,7 @@ import argparse
 import hashlib
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -17,11 +23,18 @@ import numpy as np
 
 from . import checks, data, features, model
 
-FEATURE_SETS = ("labels", "text", "video")
+FEATURE_SETS = ("labels", "text", "video", "text+video")
+
+
+def needs_stimuli(kind: str) -> bool:
+    return "video" in kind.split("+")
 
 
 def build_features(kind: str, root: Path, train_ids, test_ids, stimuli_dir: Path | None,
                    cache_dir: Path) -> tuple[np.ndarray, np.ndarray]:
+    if "+" in kind:  # concatenation: each block cached on its own, joined with equal weight
+        blocks = [build_features(k, root, train_ids, test_ids, stimuli_dir, cache_dir) for k in kind.split("+")]
+        return features.concat_blocks([b[0] for b in blocks], [b[1] for b in blocks])
     params = {"kind": kind, "text_model": features.DEFAULT_TEXT_MODEL, "video_model": features.DEFAULT_VIDEO_MODEL,
               "n_frames": 8, "min_count": 3, "stimuli_dir": str(stimuli_dir) if stimuli_dir else None,
               "annotations_sha1": _sha1(Path(root) / "derivatives/stimuli_metadata/annotations.json"),
@@ -41,8 +54,8 @@ def build_features(kind: str, root: Path, train_ids, test_ids, stimuli_dir: Path
     elif kind == "video":
         if stimuli_dir is None:
             raise SystemExit("--features video needs --stimuli-dir (BMD stimulus set; see README)")
-        x_train = features.video_features(stimuli_dir, train_ids)
-        x_test = features.video_features(stimuli_dir, test_ids)
+        x_all = features.video_features(stimuli_dir, list(train_ids) + list(test_ids))  # model loaded once
+        x_train, x_test = x_all[:len(train_ids)], x_all[len(train_ids):]
     else:
         raise SystemExit(f"unknown feature set {kind!r}")
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -63,6 +76,10 @@ def fit_subject(bmd_root: Path, subject: int, feature_set: str, out_dir: Path, c
     """Fit, check and save one subject. Writes out_dir/sub-XX_<features>/ and returns its summary."""
     log = print if verbose else (lambda *a, **k: None)
     t0 = time.time()
+    if needs_stimuli(feature_set):
+        if stimuli_dir is None:
+            raise SystemExit(f"--features {feature_set} needs --stimuli-dir (BMD stimulus set; see README)")
+        check_stimuli(bmd_root, stimuli_dir, log)
     subj = data.load_subject(bmd_root, subject)
     log(f"sub-{subject:02d}: train {subj.y_train.shape}, test {subj.y_test.shape} "
         f"({time.time() - t0:.0f}s)")
@@ -97,6 +114,14 @@ def fit_subject(bmd_root: Path, subject: int, feature_set: str, out_dir: Path, c
     return summary
 
 
+def check_stimuli(bmd_root: Path, stimuli_dir: Path, log=print) -> dict[str, Path]:
+    """Every annotation id must have exactly one clip under stimuli_dir (raises MissingClipsError)."""
+    ids = sorted(data.load_annotations(bmd_root))
+    paths = features.check_stimuli(stimuli_dir, ids)
+    log(f"stimuli: all {len(ids)} annotated clips present under {stimuli_dir}")
+    return paths
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--bmd-root", type=Path, default=os.environ.get("BMD_ROOT"),
@@ -109,13 +134,27 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--backend", default="numpy", help="himalaya backend: numpy | torch | torch_cuda")
     p.add_argument("--n-perm", type=int, default=3, help="shuffle-null refits")
     p.add_argument("--skip-checks", action="store_true")
+    p.add_argument("--check-stimuli", action="store_true",
+                   help="only validate --stimuli-dir against the annotation ids, then exit")
     args = p.parse_args(argv)
     if args.bmd_root is None:
         p.error("--bmd-root or BMD_ROOT is required")
+    if args.check_stimuli and args.stimuli_dir is None:
+        p.error("--check-stimuli needs --stimuli-dir")
 
-    summary = fit_subject(args.bmd_root, args.subject, args.features, out_dir=args.out, cache_dir=args.cache,
-                          stimuli_dir=args.stimuli_dir, backend=args.backend, n_perm=args.n_perm,
-                          skip_checks=args.skip_checks)
+    try:
+        if args.check_stimuli:
+            check_stimuli(args.bmd_root, args.stimuli_dir)
+            return 0
+        summary = fit_subject(args.bmd_root, args.subject, args.features, out_dir=args.out, cache_dir=args.cache,
+                              stimuli_dir=args.stimuli_dir, backend=args.backend, n_perm=args.n_perm,
+                              skip_checks=args.skip_checks)
+    except features.MissingClipsError as e:
+        args.out.mkdir(parents=True, exist_ok=True)
+        listing = args.out / "missing_clips.txt"
+        listing.write_text("".join(f"{vid}\n" for vid in e.missing))
+        print(f"error: {e}\nfull list of missing ids: {listing}", file=sys.stderr)
+        return 2
     return 0 if summary.get("checks", {}).get("all_pass", True) else 1
 
 

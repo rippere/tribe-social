@@ -16,6 +16,7 @@ The pipeline: **stimulus features → ridge regression per cortical vertex → P
 | `labels`: multi-hot object/scene/action labels | 893 | 0.183 | 0.417 | 0.31 | 0.008, −0.001, 0.007 | pass |
 | `text`: MiniLM embedding of 5 human captions | 384 | **0.287** | **0.560** | **0.52** | 0.005, 0.035, 0.015 | pass |
 | `video`: DINOv2 frames | 384 | not yet run (stimuli gated, see below) | | | | |
+| `text+video`: both, concatenated | 768 | not yet run (needs the clips too) | | | | |
 
 Best networks (Cole-Anticevic) for `text`:
 - Posterior-Multimodal: r 0.52
@@ -44,7 +45,7 @@ cd research/encoding
 uv venv && uv pip install -e '.[dev,text]'      # add ,video for DINOv2
 ./download_bmd.sh data/bold_moments 1           # ~3 GB for one subject
 export BMD_ROOT=data/bold_moments
-.venv/bin/python -m pytest -q                   # 27 synthetic-data tests
+.venv/bin/python -m pytest -q                   # synthetic-data tests (~5 min; the video ones need ,video)
 .venv/bin/bmd-encode --subject 1 --features labels
 .venv/bin/bmd-encode --subject 1 --features text
 ```
@@ -88,8 +89,15 @@ The clips come from Moments in Time and are not on OpenNeuro. Download them from
 
 ```bash
 uv pip install -e '.[video]'
+.venv/bin/bmd-encode --check-stimuli --stimuli-dir data/bmd_stimuli          # every annotated clip present?
 .venv/bin/bmd-encode --subject 1 --features video --stimuli-dir data/bmd_stimuli
+.venv/bin/bmd-encode --subject 1 --features text+video --stimuli-dir data/bmd_stimuli
 ```
+
+- **Clip lookup.** Clips can sit at any depth under `--stimuli-dir`, named `0001.mp4`, `vid0001.mp4` or `vid_idx0001.mp4`.
+- **Validation first.** Any video feature set first checks that there is exactly one clip for each of the 1,102 ids in `annotations.json`. This happens before any betas or model are loaded. If clips are missing, the run exits 2, prints the first 50 missing ids and writes the full list to `outputs/missing_clips.txt`. Two files with the same id are an error too.
+- **`text+video`.** Each block is z-scored using train-clip statistics, then divided by √(its width), so both blocks carry the same total variance under one ridge penalty. Each block is cached on its own.
+- **Tested before the clips exist.** `tests/test_video_ready.py` builds a fake stimulus tree of real, tiny generated mp4s whose pixel colours drive planted visual-cortex responses. It then runs `bmd-encode --features video` and `--features text+video` end to end, and both exit 0 with all checks passing. The OpenCV decode path is the real one. Only the DINOv2 forward pass is swapped for a pixel-statistics encoder, so the tests need no model download or GPU.
 
 ## Safety and licensing notes
 

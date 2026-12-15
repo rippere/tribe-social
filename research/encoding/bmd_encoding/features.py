@@ -4,6 +4,7 @@
 - text:   sentence-embedding of the 5 human captions, averaged (sentence-transformers).
 - video:  DINOv2 CLS embedding averaged over frames sampled from the clip. Needs the
           BMD stimulus set, which is gated behind a terms-of-use form (see README).
+- text+video: both, each block z-scored on train and weighted equally (concat_blocks).
 
 All feature models used here are permissively licensed (Apache-2.0); keep it that way
 so anything built on this stays commercially clean (docs/COMMERCIAL-ENCODING-MODEL-RESEARCH.md).
@@ -94,30 +95,102 @@ def _read_frames(path: Path, n_samples: int) -> list:
     return frames
 
 
+VIDEO_NAME_FORMS = ("{vid}.mp4", "vid{vid}.mp4", "vid_idx{vid}.mp4")
+
+
+class MissingClipsError(FileNotFoundError):
+    """Stimulus directory lacks clips for some annotation ids. `.missing` lists them, sorted."""
+
+    def __init__(self, stimuli_dir: Path, missing: list[str], n_expected: int):
+        self.stimuli_dir, self.missing, self.n_expected = Path(stimuli_dir), sorted(missing), n_expected
+        shown = ", ".join(self.missing[:50]) + (f", ... (+{len(self.missing) - 50} more)" if len(self.missing) > 50 else "")
+        super().__init__(f"{len(self.missing)} of {n_expected} clips missing under {stimuli_dir}: {shown}")
+
+
+def _id_from_name(name: str) -> str | None:
+    """'0001.mp4' / 'vid0001.mp4' / 'vid_idx0001.mp4' -> '0001'; anything else -> None."""
+    if not name.endswith(".mp4"):
+        return None
+    stem = name[:-4]
+    for prefix in ("vid_idx", "vid", ""):
+        if stem.startswith(prefix) and stem[len(prefix):].isdigit():
+            return stem[len(prefix):]
+    return None
+
+
+def index_stimuli(stimuli_dir: Path) -> dict[str, list[Path]]:
+    """One walk of stimuli_dir: clip id -> every file that names it (any accepted form, any depth)."""
+    root = Path(stimuli_dir)
+    if not root.is_dir():
+        raise FileNotFoundError(f"stimulus directory {root} does not exist")
+    found: dict[str, list[Path]] = {}
+    for path in sorted(root.rglob("*.mp4")):
+        vid = _id_from_name(path.name)
+        if vid is not None and path.is_file():
+            found.setdefault(vid, []).append(path)
+    return found
+
+
+def check_stimuli(stimuli_dir: Path, ids: list[str]) -> dict[str, Path]:
+    """Map every id to exactly one clip, or fail naming every missing (and every ambiguous) id.
+
+    Run this before loading a feature model, so a half-finished download fails in seconds
+    with the list of clips still to fetch rather than partway through a GPU run.
+    """
+    found = index_stimuli(stimuli_dir)
+    missing = [i for i in ids if i not in found]
+    if missing:
+        raise MissingClipsError(stimuli_dir, missing, n_expected=len(ids))
+    ambiguous = {i: found[i] for i in ids if len(found[i]) > 1}
+    if ambiguous:
+        detail = "; ".join(f"{i}: {', '.join(str(p) for p in ps)}" for i, ps in sorted(ambiguous.items()))
+        raise ValueError(f"ambiguous clip ids under {stimuli_dir} ({len(ambiguous)}): {detail}")
+    return {i: found[i][0] for i in ids}
+
+
 def find_video(stimuli_dir: Path, vid: str) -> Path:
-    """Locate a clip by BMD id ('0001'): accepts 0001.mp4, vid0001.mp4 or vid_idx0001.mp4 under stimuli_dir."""
-    for name in (f"{vid}.mp4", f"vid{vid}.mp4", f"vid_idx{vid}.mp4"):
-        hits = list(Path(stimuli_dir).rglob(name))
-        if len(hits) > 1:
-            raise ValueError(f"ambiguous clip id {vid}: {len(hits)} files named {name} under {stimuli_dir}")
-        if hits:
-            return hits[0]
-    raise FileNotFoundError(f"no clip for id {vid} under {stimuli_dir}")
+    """Locate one clip by BMD id ('0001'): accepts 0001.mp4, vid0001.mp4 or vid_idx0001.mp4 under stimuli_dir."""
+    return check_stimuli(stimuli_dir, [vid])[vid]
 
 
-def video_features(stimuli_dir: Path, ids: list[str], model_name: str = DEFAULT_VIDEO_MODEL,
-                   n_frames: int = 8, device: str | None = None) -> np.ndarray:
+def load_frame_encoder(model_name: str = DEFAULT_VIDEO_MODEL, device: str | None = None):
+    """Return encode(frames: list[PIL.Image]) -> (n_frames, dim) float32: the DINOv2 CLS token per frame."""
     import torch
     from transformers import AutoImageProcessor, AutoModel
 
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     proc = AutoImageProcessor.from_pretrained(model_name)
     model = AutoModel.from_pretrained(model_name).to(device).eval()
-    rows = []
-    with torch.inference_mode():
-        for vid in ids:
-            frames = _read_frames(find_video(stimuli_dir, vid), n_frames)
+
+    def encode(frames: list) -> np.ndarray:
+        with torch.inference_mode():
             batch = proc(images=frames, return_tensors="pt").to(device)
-            cls = model(**batch).last_hidden_state[:, 0]  # (frames, dim)
-            rows.append(cls.mean(0).float().cpu().numpy())
+            return model(**batch).last_hidden_state[:, 0].float().cpu().numpy()
+
+    return encode
+
+
+def video_features(stimuli_dir: Path, ids: list[str], model_name: str = DEFAULT_VIDEO_MODEL,
+                   n_frames: int = 8, device: str | None = None) -> np.ndarray:
+    """Frame-averaged DINOv2 CLS embedding per clip. Checks every clip exists before loading the model."""
+    paths = check_stimuli(stimuli_dir, ids)
+    encode = load_frame_encoder(model_name, device)
+    rows = [encode(_read_frames(paths[vid], n_frames)).mean(0) for vid in ids]
     return np.stack(rows).astype(np.float32)
+
+
+def concat_blocks(train_blocks: list[np.ndarray], test_blocks: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+    """Join feature blocks so each gets equal weight under one ridge penalty.
+
+    Each block is z-scored with its train-set mean/SD (test reuses them, so nothing leaks
+    from test), then divided by sqrt(its width): every block then carries the same total
+    variance, and a 384-d block can't swamp a 12-d one just by having more columns.
+    """
+    tr_out, te_out = [], []
+    for tr, te in zip(train_blocks, test_blocks, strict=True):
+        mu, sd = tr.mean(0), tr.std(0)
+        sd[sd == 0] = 1.0
+        scale = sd * np.sqrt(tr.shape[1])
+        tr_out.append((tr - mu) / scale)
+        te_out.append((te - mu) / scale)
+    return np.hstack(tr_out).astype(np.float32), np.hstack(te_out).astype(np.float32)
