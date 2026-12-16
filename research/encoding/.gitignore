@@ -2,3 +2,6 @@
 outputs/
 cache/
 data/
+
+# per-vertex maps from committed result runs stay local; the JSON summaries are tracked
+results/**/*.npy

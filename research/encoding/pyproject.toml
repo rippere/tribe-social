@@ -19,6 +19,7 @@ dev = ["pytest>=8.0"]
 [project.scripts]
 bmd-encode = "bmd_encoding.run:main"
 bmd-encode-all = "bmd_encoding.across:main"
+bmd-across-table = "bmd_encoding.report:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["bmd_encoding"]

@@ -166,3 +166,41 @@ def test_cli_missing_subject_fails_the_gate_without_crashing(tmp_path):
     assert code == 1 and res["pass"] is False
     assert res["per_subject"]["3"]["ok"] is False and "error" in res["per_subject"]["3"]
     assert res["network_rank_spearman"]["mean_pairwise_rho"] == pytest.approx(1.0)  # 1 vs 2 still compared
+
+
+# ---------- README table generated from the JSON ----------
+
+def test_report_table_comes_from_the_json(tmp_path):
+    from bmd_encoding import report
+
+    code, res, out = _run_cli(tmp_path, {1: ORDER, 2: ORDER, 3: ORDER})
+    for s in ("1", "2", "3"):
+        row = res["per_subject"][s]
+        assert row["worst_abs_null"] == pytest.approx(
+            max(abs(v) for v in row["nulls"]["shuffle_mean_r_reliable"]
+                + [row["nulls"]["random_features_mean_r_reliable"]]))
+    block = report.render(res)
+    for s in (1, 2, 3):
+        row = res["per_subject"][str(s)]
+        assert f"| sub-{s:02d} | {row['mean_r_reliable']:.3f} |" in block
+        assert f"{row['worst_abs_null']:.3f}" in block
+    assert "A3 gate (`labels`): PASS" in block
+
+    readme = tmp_path / "README.md"
+    readme.write_text("before\n<!-- across-table:labels:start -->\nstale\n<!-- across-table:labels:end -->\nafter\n")
+    report.main([str(out / "across_subjects.json"), "--readme", str(readme)])
+    text = readme.read_text()
+    assert "stale" not in text and block in text and text.startswith("before\n") and text.endswith("after\n")
+
+
+def test_report_marks_errored_and_failing_subjects(tmp_path):
+    from bmd_encoding import report
+
+    root = tmp_path / "bmd"
+    _write_fake_multi_bmd(root, {1: ORDER, 2: ORDER})
+    out = tmp_path / "outputs"
+    across.main(["--bmd-root", str(root), "--subjects", "1", "2", "3", "--out", str(out),
+                 "--cache", str(tmp_path / "cache"), "--n-perm", "1"])
+    block = report.render(json.loads((out / "across_subjects.json").read_text()))
+    assert "| sub-03 | error:" in block
+    assert "A3 gate (`labels`): FAIL" in block

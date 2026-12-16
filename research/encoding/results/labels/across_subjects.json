@@ -1,0 +1,472 @@
+{
+  "feature_set": "labels",
+  "subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "per_subject": {
+    "1": {
+      "ok": true,
+      "mean_r_reliable": 0.18291257321834564,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": true,
+        "visual_beats_somatomotor": true,
+        "all_pass": true
+      },
+      "checks_pass": true,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          0.008077356964349747,
+          -0.0009740531677380204,
+          0.007231215015053749
+        ],
+        "random_features_mean_r_reliable": -0.030710576102137566
+      },
+      "worst_abs_null": 0.030710576102137566,
+      "network_mean_r": {
+        "Posterior-Multimodal": 0.3879796862602234,
+        "Visual2": 0.2646471858024597,
+        "Dorsal-attention": 0.23688197135925293,
+        "Visual1": 0.15189194679260254,
+        "Cingulo-Opercular": 0.1239217221736908,
+        "Language": 0.11708494275808334,
+        "Somatomotor": 0.11298296600580215,
+        "Ventral-Multimodal": 0.07181433588266373,
+        "Auditory": 0.06400541961193085,
+        "Frontoparietal": 0.05693616345524788,
+        "Default": 0.05417194589972496,
+        "Orbito-Affective": 0.012483064085245132
+      },
+      "summary": "results/labels/sub-01_labels/summary.json"
+    },
+    "2": {
+      "ok": true,
+      "mean_r_reliable": 0.12439850717782974,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": false,
+        "visual_beats_somatomotor": true,
+        "all_pass": false
+      },
+      "checks_pass": false,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          0.009131019003689289,
+          0.00226007541641593,
+          0.00873609073460102
+        ],
+        "random_features_mean_r_reliable": -0.032706886529922485
+      },
+      "worst_abs_null": 0.032706886529922485,
+      "network_mean_r": {
+        "Visual2": 0.23802423477172852,
+        "Posterior-Multimodal": 0.1781766712665558,
+        "Dorsal-attention": 0.15586203336715698,
+        "Language": 0.09665509313344955,
+        "Cingulo-Opercular": 0.08055080473423004,
+        "Visual1": 0.06933160871267319,
+        "Auditory": 0.06234263628721237,
+        "Ventral-Multimodal": 0.06091038137674332,
+        "Somatomotor": 0.053767088800668716,
+        "Frontoparietal": 0.04815405234694481,
+        "Default": 0.03768415376543999,
+        "Orbito-Affective": 0.03534841537475586
+      },
+      "summary": "results/labels/sub-02_labels/summary.json"
+    },
+    "3": {
+      "ok": true,
+      "mean_r_reliable": 0.1173386499285698,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": true,
+        "visual_beats_somatomotor": true,
+        "all_pass": true
+      },
+      "checks_pass": true,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          -0.009221331216394901,
+          0.013887720182538033,
+          0.008314933627843857
+        ],
+        "random_features_mean_r_reliable": -0.0013414958957582712
+      },
+      "worst_abs_null": 0.013887720182538033,
+      "network_mean_r": {
+        "Posterior-Multimodal": 0.27869340777397156,
+        "Visual2": 0.18041183054447174,
+        "Dorsal-attention": 0.09382488578557968,
+        "Visual1": 0.07922983914613724,
+        "Ventral-Multimodal": 0.06039445847272873,
+        "Language": 0.05853670462965965,
+        "Somatomotor": 0.041829247027635574,
+        "Cingulo-Opercular": 0.038506705313920975,
+        "Default": 0.02598162740468979,
+        "Orbito-Affective": 0.02336990274488926,
+        "Auditory": 0.021759409457445145,
+        "Frontoparietal": 0.001744987559504807
+      },
+      "summary": "results/labels/sub-03_labels/summary.json"
+    },
+    "4": {
+      "ok": true,
+      "mean_r_reliable": 0.15430988371372223,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": true,
+        "visual_beats_somatomotor": true,
+        "all_pass": true
+      },
+      "checks_pass": true,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          -0.016329163685441017,
+          0.0043423413299024105,
+          0.007441245019435883
+        ],
+        "random_features_mean_r_reliable": -0.023930370807647705
+      },
+      "worst_abs_null": 0.023930370807647705,
+      "network_mean_r": {
+        "Posterior-Multimodal": 0.31319236755371094,
+        "Visual2": 0.2489185929298401,
+        "Dorsal-attention": 0.15548588335514069,
+        "Language": 0.11525271832942963,
+        "Visual1": 0.09131710976362228,
+        "Cingulo-Opercular": 0.0761522725224495,
+        "Auditory": 0.0684223547577858,
+        "Ventral-Multimodal": 0.06612542271614075,
+        "Default": 0.048131313174963,
+        "Orbito-Affective": 0.04422345757484436,
+        "Frontoparietal": 0.03417443856596947,
+        "Somatomotor": 0.0330667719244957
+      },
+      "summary": "results/labels/sub-04_labels/summary.json"
+    },
+    "5": {
+      "ok": true,
+      "mean_r_reliable": 0.15669502317905426,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": true,
+        "visual_beats_somatomotor": true,
+        "all_pass": true
+      },
+      "checks_pass": true,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          -0.002219254383817315,
+          0.01893538236618042,
+          0.005250406917184591
+        ],
+        "random_features_mean_r_reliable": -0.009078269824385643
+      },
+      "worst_abs_null": 0.01893538236618042,
+      "network_mean_r": {
+        "Posterior-Multimodal": 0.2979423999786377,
+        "Visual2": 0.21270199120044708,
+        "Dorsal-attention": 0.19058656692504883,
+        "Visual1": 0.14357371628284454,
+        "Language": 0.10760995000600815,
+        "Somatomotor": 0.08647362142801285,
+        "Ventral-Multimodal": 0.08005747199058533,
+        "Auditory": 0.06889791041612625,
+        "Cingulo-Opercular": 0.06796833872795105,
+        "Default": 0.04053925350308418,
+        "Frontoparietal": 0.014009924605488777,
+        "Orbito-Affective": 0.004703891463577747
+      },
+      "summary": "results/labels/sub-05_labels/summary.json"
+    },
+    "6": {
+      "ok": true,
+      "mean_r_reliable": 0.13205862045288086,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": true,
+        "visual_beats_somatomotor": true,
+        "all_pass": true
+      },
+      "checks_pass": true,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          -0.00439871521666646,
+          0.007970397360622883,
+          0.00965761486440897
+        ],
+        "random_features_mean_r_reliable": -0.015295766294002533
+      },
+      "worst_abs_null": 0.015295766294002533,
+      "network_mean_r": {
+        "Posterior-Multimodal": 0.26958563923835754,
+        "Visual2": 0.21438068151474,
+        "Dorsal-attention": 0.13087481260299683,
+        "Visual1": 0.10513971745967865,
+        "Ventral-Multimodal": 0.08351003378629684,
+        "Auditory": 0.06532560288906097,
+        "Language": 0.05857023969292641,
+        "Somatomotor": 0.05801999941468239,
+        "Cingulo-Opercular": 0.05778114125132561,
+        "Default": 0.010716747492551804,
+        "Frontoparietal": 0.0025986519176512957,
+        "Orbito-Affective": -0.00047660106793046
+      },
+      "summary": "results/labels/sub-06_labels/summary.json"
+    },
+    "7": {
+      "ok": true,
+      "mean_r_reliable": 0.11084820330142975,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": false,
+        "visual_beats_somatomotor": true,
+        "all_pass": false
+      },
+      "checks_pass": false,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          -0.029774507507681847,
+          0.004226547200232744,
+          0.0033431544434279203
+        ],
+        "random_features_mean_r_reliable": -0.009853541851043701
+      },
+      "worst_abs_null": 0.029774507507681847,
+      "network_mean_r": {
+        "Posterior-Multimodal": 0.2525367736816406,
+        "Visual2": 0.2016715258359909,
+        "Dorsal-attention": 0.0951356515288353,
+        "Visual1": 0.05556768178939819,
+        "Language": 0.05238844454288483,
+        "Ventral-Multimodal": 0.047906823456287384,
+        "Cingulo-Opercular": 0.04246729239821434,
+        "Somatomotor": 0.022177187725901604,
+        "Frontoparietal": 0.019699126482009888,
+        "Default": 0.017101909965276718,
+        "Auditory": 0.01425190269947052,
+        "Orbito-Affective": -0.0020751289557665586
+      },
+      "summary": "results/labels/sub-07_labels/summary.json"
+    },
+    "8": {
+      "ok": true,
+      "mean_r_reliable": 0.15839852392673492,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": true,
+        "visual_beats_somatomotor": true,
+        "all_pass": true
+      },
+      "checks_pass": true,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          0.010343952104449272,
+          0.013980812393128872,
+          0.004252467770129442
+        ],
+        "random_features_mean_r_reliable": -0.03048992156982422
+      },
+      "worst_abs_null": 0.03048992156982422,
+      "network_mean_r": {
+        "Visual2": 0.25537872314453125,
+        "Dorsal-attention": 0.1691531240940094,
+        "Posterior-Multimodal": 0.12219809740781784,
+        "Language": 0.10283029824495316,
+        "Cingulo-Opercular": 0.09996946901082993,
+        "Visual1": 0.08962628990411758,
+        "Ventral-Multimodal": 0.060743581503629684,
+        "Somatomotor": 0.04808250442147255,
+        "Frontoparietal": 0.03806443139910698,
+        "Orbito-Affective": 0.028511004522442818,
+        "Default": 0.019865654408931732,
+        "Auditory": 0.018863534554839134
+      },
+      "summary": "results/labels/sub-08_labels/summary.json"
+    },
+    "9": {
+      "ok": true,
+      "mean_r_reliable": 0.16037997603416443,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": true,
+        "visual_beats_somatomotor": true,
+        "all_pass": true
+      },
+      "checks_pass": true,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          0.004118865821510553,
+          0.0046403841115534306,
+          0.0035799327306449413
+        ],
+        "random_features_mean_r_reliable": -0.003929721191525459
+      },
+      "worst_abs_null": 0.0046403841115534306,
+      "network_mean_r": {
+        "Posterior-Multimodal": 0.26927506923675537,
+        "Visual2": 0.2438170164823532,
+        "Dorsal-attention": 0.21088357269763947,
+        "Visual1": 0.13166238367557526,
+        "Cingulo-Opercular": 0.08093750476837158,
+        "Ventral-Multimodal": 0.07180853933095932,
+        "Somatomotor": 0.062347058206796646,
+        "Language": 0.052254028618335724,
+        "Auditory": 0.05162675678730011,
+        "Default": 0.04139343649148941,
+        "Frontoparietal": 0.04045317694544792,
+        "Orbito-Affective": 0.027500076219439507
+      },
+      "summary": "results/labels/sub-09_labels/summary.json"
+    },
+    "10": {
+      "ok": true,
+      "mean_r_reliable": 0.13159160315990448,
+      "checks": {
+        "nulls_near_zero": true,
+        "real_beats_nulls": true,
+        "visual_beats_somatomotor": true,
+        "all_pass": true
+      },
+      "checks_pass": true,
+      "nulls": {
+        "shuffle_mean_r_reliable": [
+          -0.015775488689541817,
+          0.0015780014218762517,
+          0.011205295100808144
+        ],
+        "random_features_mean_r_reliable": -0.011389710940420628
+      },
+      "worst_abs_null": 0.015775488689541817,
+      "network_mean_r": {
+        "Posterior-Multimodal": 0.21185120940208435,
+        "Visual2": 0.17600977420806885,
+        "Dorsal-attention": 0.16290532052516937,
+        "Ventral-Multimodal": 0.09062031656503677,
+        "Visual1": 0.07459491491317749,
+        "Cingulo-Opercular": 0.07433441281318665,
+        "Somatomotor": 0.06418636441230774,
+        "Language": 0.03970792144536972,
+        "Frontoparietal": 0.039058223366737366,
+        "Auditory": 0.030353231355547905,
+        "Default": 0.01693982258439064,
+        "Orbito-Affective": -0.0006586656672880054
+      },
+      "summary": "results/labels/sub-10_labels/summary.json"
+    }
+  },
+  "network_rank_spearman": {
+    "networks": [
+      "Auditory",
+      "Cingulo-Opercular",
+      "Default",
+      "Dorsal-attention",
+      "Frontoparietal",
+      "Language",
+      "Orbito-Affective",
+      "Posterior-Multimodal",
+      "Somatomotor",
+      "Ventral-Multimodal",
+      "Visual1",
+      "Visual2"
+    ],
+    "mean_pairwise_rho": 0.8733488733488737,
+    "min_pairwise_rho": 0.7062937062937064,
+    "per_subject_mean_rho": {
+      "1": 0.9083139083139086,
+      "2": 0.8702408702408704,
+      "3": 0.8749028749028751,
+      "4": 0.8174048174048175,
+      "5": 0.885780885780886,
+      "6": 0.857808857808858,
+      "7": 0.9075369075369076,
+      "8": 0.8391608391608392,
+      "9": 0.8982128982128983,
+      "10": 0.8741258741258743
+    },
+    "pairwise_rho": {
+      "1-2": 0.9370629370629372,
+      "1-3": 0.8811188811188813,
+      "1-4": 0.8461538461538463,
+      "1-5": 0.9230769230769231,
+      "1-6": 0.8671328671328673,
+      "1-7": 0.9440559440559443,
+      "1-8": 0.8951048951048951,
+      "1-9": 0.965034965034965,
+      "1-10": 0.9160839160839163,
+      "2-3": 0.7902097902097903,
+      "2-4": 0.9230769230769231,
+      "2-5": 0.8741258741258742,
+      "2-6": 0.8461538461538463,
+      "2-7": 0.8811188811188813,
+      "2-8": 0.8811188811188813,
+      "2-9": 0.8741258741258742,
+      "2-10": 0.8251748251748254,
+      "3-4": 0.7902097902097903,
+      "3-5": 0.9230769230769231,
+      "3-6": 0.8811188811188813,
+      "3-7": 0.9370629370629372,
+      "3-8": 0.8531468531468532,
+      "3-9": 0.9160839160839163,
+      "3-10": 0.9020979020979022,
+      "4-5": 0.8111888111888113,
+      "4-6": 0.8251748251748254,
+      "4-7": 0.8321678321678322,
+      "4-8": 0.7972027972027973,
+      "4-9": 0.8041958041958043,
+      "4-10": 0.7272727272727274,
+      "5-6": 0.9440559440559443,
+      "5-7": 0.9230769230769231,
+      "5-8": 0.8041958041958043,
+      "5-9": 0.9020979020979022,
+      "5-10": 0.8671328671328673,
+      "6-7": 0.8671328671328673,
+      "6-8": 0.7062937062937064,
+      "6-9": 0.9020979020979022,
+      "6-10": 0.8811188811188813,
+      "7-8": 0.9230769230769231,
+      "7-9": 0.9230769230769231,
+      "7-10": 0.9370629370629372,
+      "8-9": 0.8391608391608393,
+      "8-10": 0.8531468531468532,
+      "9-10": 0.9580419580419581
+    },
+    "perm_p": 9.999000099990002e-05,
+    "perm_null_mean": 0.00027936285936285926,
+    "perm_null_p95": 0.08267288267288266,
+    "n_perm": 10000,
+    "consensus_order": [
+      "Posterior-Multimodal",
+      "Visual2",
+      "Dorsal-attention",
+      "Visual1",
+      "Language",
+      "Ventral-Multimodal",
+      "Cingulo-Opercular",
+      "Somatomotor",
+      "Auditory",
+      "Default",
+      "Frontoparietal",
+      "Orbito-Affective"
+    ]
+  },
+  "pass_rule": "pass iff (1) at least 3 subjects were requested and every one was fitted and passed its own checks (nulls near zero, real beats nulls, visual beats somatomotor); (2) mean pairwise Spearman rho of the per-network mean-r ordering >= 0.7; (3) every subject's mean rho with the other subjects >= 0.5; (4) label-permutation p < 0.01 (10000 permutations, seed 0).",
+  "criteria": {
+    "enough_subjects": true,
+    "all_subjects_fit_and_pass_checks": false,
+    "mean_rho_ok": true,
+    "every_subject_rho_ok": true,
+    "perm_p_ok": true
+  },
+  "pass": false,
+  "seconds": 987.6
+}

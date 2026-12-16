@@ -44,7 +44,7 @@ cd research/encoding
 uv venv && uv pip install -e '.[dev,text]'      # add ,video for DINOv2
 ./download_bmd.sh data/bold_moments 1           # ~3 GB for one subject
 export BMD_ROOT=data/bold_moments
-.venv/bin/python -m pytest -q                   # 27 synthetic-data tests
+.venv/bin/python -m pytest -q                   # 29 synthetic-data tests
 .venv/bin/bmd-encode --subject 1 --features labels
 .venv/bin/bmd-encode --subject 1 --features text
 ```
@@ -82,6 +82,67 @@ A fail is a result, not a bug to tune away. It gets reported as it lands.
 
 **Tested on planted data** (`tests/test_across.py`): three fake subjects with the same planted network order give mean rho = 1.0 and pass; three with near-independent planted orders give |rho| < 0.5 and fail; a missing subject fails the gate without crashing the run.
 
+### Results, all 10 subjects (`text` and `labels`)
+
+Run on the real BOLD Moments betas for subjects 1-10, with the rule above unchanged:
+
+```bash
+./download_bmd.sh data/bold_moments 1 2 3 4 5 6 7 8 9 10
+.venv/bin/bmd-encode-all --subjects 1 2 3 4 5 6 7 8 9 10 --features text   --backend torch_cuda --out results/text
+.venv/bin/bmd-encode-all --subjects 1 2 3 4 5 6 7 8 9 10 --features labels --backend torch_cuda --out results/labels
+.venv/bin/bmd-across-table results/text/across_subjects.json results/labels/across_subjects.json --readme README.md
+```
+
+These runs used the GPU backend (one RTX 5070), only for speed. On sub-01 `text` it gives the same numbers as the CPU (`numpy`) backend used for the sub-01 table above: mean r 0.28736 on both; every null and every network mean agrees within 1e-6.
+
+`results/<features>/across_subjects.json` and each subject's `summary.json` are committed; the `r.npy` maps are not. The tables below are written by `bmd-across-table` (`bmd_encoding/report.py`) from those JSON files. Don't edit them by hand. "Worst |null| r" is the largest absolute mean r over the three shuffle refits and the random-feature null, which is the number each subject's `nulls_near_zero` check tests against 1/√102 ≈ 0.099.
+
+<!-- across-table:text:start -->
+**`text` features, subjects 1, 2, 3, 4, 5, 6, 7, 8, 9, 10**
+
+| Subject | Mean r (reliable) | Worst \|null\| r | Own checks | Mean rho with others |
+|---|---|---|---|---|
+| sub-01 | 0.287 | 0.034 | pass | 0.85 |
+| sub-02 | 0.192 | 0.048 | pass | 0.89 |
+| sub-03 | 0.189 | 0.038 | pass | 0.87 |
+| sub-04 | 0.213 | 0.049 | pass | 0.87 |
+| sub-05 | 0.226 | 0.014 | pass | 0.89 |
+| sub-06 | 0.199 | 0.042 | pass | 0.90 |
+| sub-07 | 0.156 | 0.050 | pass | 0.82 |
+| sub-08 | 0.230 | 0.037 | pass | 0.90 |
+| sub-09 | 0.241 | 0.043 | pass | 0.89 |
+| sub-10 | 0.213 | 0.022 | pass | 0.90 |
+
+- Mean pairwise Spearman rho of the network order: **0.877** (min pair +0.706; permutation p = 0.0001, null 95th percentile +0.082, 10000 permutations)
+- Consensus order: Posterior-Multimodal > Visual2 > Dorsal-attention > Visual1 > Language > Cingulo-Opercular > Ventral-Multimodal > Somatomotor > Auditory > Frontoparietal > Default > Orbito-Affective
+- Gate criteria: enough_subjects yes, all_subjects_fit_and_pass_checks yes, mean_rho_ok yes, every_subject_rho_ok yes, perm_p_ok yes
+- **A3 gate (`text`): PASS**
+<!-- across-table:text:end -->
+
+<!-- across-table:labels:start -->
+**`labels` features, subjects 1, 2, 3, 4, 5, 6, 7, 8, 9, 10**
+
+| Subject | Mean r (reliable) | Worst \|null\| r | Own checks | Mean rho with others |
+|---|---|---|---|---|
+| sub-01 | 0.183 | 0.031 | pass | 0.91 |
+| sub-02 | 0.124 | 0.033 | fail (real_beats_nulls) | 0.87 |
+| sub-03 | 0.117 | 0.014 | pass | 0.87 |
+| sub-04 | 0.154 | 0.024 | pass | 0.82 |
+| sub-05 | 0.157 | 0.019 | pass | 0.89 |
+| sub-06 | 0.132 | 0.015 | pass | 0.86 |
+| sub-07 | 0.111 | 0.030 | fail (real_beats_nulls) | 0.91 |
+| sub-08 | 0.158 | 0.030 | pass | 0.84 |
+| sub-09 | 0.160 | 0.005 | pass | 0.90 |
+| sub-10 | 0.132 | 0.016 | pass | 0.87 |
+
+- Mean pairwise Spearman rho of the network order: **0.873** (min pair +0.706; permutation p = 0.0001, null 95th percentile +0.083, 10000 permutations)
+- Consensus order: Posterior-Multimodal > Visual2 > Dorsal-attention > Visual1 > Language > Ventral-Multimodal > Cingulo-Opercular > Somatomotor > Auditory > Default > Frontoparietal > Orbito-Affective
+- Gate criteria: enough_subjects yes, all_subjects_fit_and_pass_checks NO, mean_rho_ok yes, every_subject_rho_ok yes, perm_p_ok yes
+- **A3 gate (`labels`): FAIL**
+<!-- across-table:labels:end -->
+
+**What this says.** With `text` features, A3 passes: every subject clears its own nulls, and the network order agrees across all ten (mean rho 0.877; the weakest pair, 0.706, is still well above the permutation null's 95th percentile). With `labels` features, A3 fails as written. The network order agrees just as well (mean rho 0.873), but sub-02 and sub-07 fail their own `real_beats_nulls` check: their mean r (0.124 and 0.111) is below the largest |null| plus 1/√102 (0.132 and 0.129). Criterion 1 makes that a gate fail. The rule is not loosened after the fact. The plain reading is that the 893-dim multi-hot labels are too weak a feature set for that margin in every subject, not that the ordering disagrees.
+
 ### Video features (needs a human step)
 
 The clips come from Moments in Time and are not on OpenNeuro. Download them from the [BMD stimulus page](https://boldmomentsdataset.csail.mit.edu/stimuli_metadata) after reading and accepting its terms of use; the page gives you the password. Never commit or redistribute the clips. Then:
@@ -100,6 +161,6 @@ uv pip install -e '.[video]'
 ## Next
 
 1. Video features, once the stimulus set is downloaded.
-2. Repeat across all 10 subjects (~30 GB) with `bmd-encode-all`, judged by the pass rule above.
+2. ~~Repeat across all 10 subjects with `bmd-encode-all`.~~ Done for `text` (pass) and `labels` (fail on two subjects' own checks); see the tables above. `video` follows once the stimuli are downloaded.
 3. The brain-alignment experiment: does aligning a vision model to TRIBE v2's synthetic responses beat plain feature distillation? It reuses this pipeline as the real-fMRI arm.
 4. The VIBE reproduction (research doc §7, step 2).
