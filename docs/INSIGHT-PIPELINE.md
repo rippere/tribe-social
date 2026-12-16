@@ -66,5 +66,5 @@ Rebuild: `research/ugc_baseline/build_norm_band.py` (runs where the `*_preds.npy
   `research/insight/make_edits.py`.
 - Result it rests on (PR #24): two edit types, caption and trim3 (cut the first 3 s), on the same
   **n = 12 source clips**, each clip with one shared re-encode control. Paired over clips, bootstrap CIs, exact
-  sign-flip p, BH. PR #24 committed the code only; the aggregate output stays on the Spark and no stage 4
+  sign-flip p, BH. PR #24 committed the code only; the aggregate output has not been run or published here, and no stage 4
   effect sizes are published here. At n = 12, any shift is small-sample; read CIs, not point estimates.
