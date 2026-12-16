@@ -15,8 +15,8 @@ labelled as a model reading, with its sample size (public-repo contract, root `C
 |---|---|---|---|---|
 | 1 | Score | per-second predicted response | done | `packages/tribe_scoring/run_and_save.py` |
 | 2 | Locate | "x is low/high here" | **v1** | `packages/tribe_scoring/norms.py`, band `norm_bands/ugc64_v1.json` |
-| 3 | Explain | "…because" | not started | content events per second, event-locked response over the reference set |
-| 4 | Prescribe | "try y" | not started | single-variable edits on reference clips, re-scored; measured shift per edit type |
+| 3 | Explain | "…because" | **built** (discovery only) | `research/insight/event_confirm.py`, events from `research/insight/extract_*.py`; see below |
+| 4 | Prescribe | "try y" | **built** (code; results not in repo) | `research/insight/edit_effects.py`, edits from `research/insight/make_edits.py`; see below |
 | 5 | Validate | "and it holds for viewers" | pre-registered, not run | `research/PREREGISTRATION.md` |
 
 ## Output contract (one insight)
@@ -47,3 +47,24 @@ status:   model reading | validated                                             
   are worth surfacing; until then, show the top 3 by size.
 
 Rebuild: `research/ugc_baseline/build_norm_band.py` (runs where the `*_preds.npy` live).
+
+## Stage 3: event-locked response (built, PR #24)
+
+- Code: `research/insight/event_confirm.py` (design and tests); event detectors
+  `research/insight/extract_speech.py`, `extract_cuts.py`, `extract_faces.py`, `extract_text.py`.
+- Result it rests on (PR #24, discovery): **n = 64 clips** (the UGC baseline), 56 tests (7 event types ×
+  8 signals) at lag 0, **16 at BH q < 0.10**. No cut or on-screen-text test reached that bar. Aggregates:
+  `research/insight/results/event_confirm_discovery.json`.
+- These are post hoc on the clips used to pick the window, so they are optimistic. The 16 are frozen as
+  hypotheses for a pre-registered test on fresh holdout clips (`research/insight/PREREG-EVENTS.md`,
+  frozen set `research/insight/results/prereg_events_hypotheses.json`; 48 holdout clips vetted in). The
+  holdout result is not in this repo yet, so no stage 3 "because" is confirmed.
+
+## Stage 4: single-variable edits (built, PR #24)
+
+- Code: `research/insight/edit_effects.py` (analysis, lag 0); edit set built by
+  `research/insight/make_edits.py`.
+- Result it rests on (PR #24): two edit types, caption and trim3 (cut the first 3 s), on the same
+  **n = 12 source clips**, each clip with one shared re-encode control. Paired over clips, bootstrap CIs, exact
+  sign-flip p, BH. PR #24 committed the code only; the aggregate output has not been run or published here, and no stage 4
+  effect sizes are published here. At n = 12, any shift is small-sample; read CIs, not point estimates.

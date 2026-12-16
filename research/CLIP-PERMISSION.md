@@ -4,7 +4,7 @@ One copy per shooter, signed before they shoot. Signed copies are stored outside
 
 ---
 
-**Study:** Hook test of predicted cortical response and early video retention (`research/PREREGISTRATION.md`, v0.4)
+**Study:** Hook test of predicted cortical response and early video retention (`research/PREREGISTRATION.md`, v0.5)
 **Investigator:** Ben Rippere
 **Shooter:** ______________________
 

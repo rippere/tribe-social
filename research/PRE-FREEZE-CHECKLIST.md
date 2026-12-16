@@ -2,7 +2,7 @@
 
 Everything that has to be true before the freeze record in [`PREREGISTRATION.md`](PREREGISTRATION.md) §12 is filled in and any ad money is spent. Work top to bottom. An item is done when the evidence in the right-hand column exists, not when someone says it's handled.
 
-Section numbers refer to `PREREGISTRATION.md` v0.4 unless marked otherwise.
+Section numbers refer to `PREREGISTRATION.md` v0.5 unless marked otherwise.
 
 ## 1. Governance (before anyone shoots)
 
@@ -14,7 +14,7 @@ Section numbers refer to `PREREGISTRATION.md` v0.4 unless marked otherwise.
 | 1.4 | OSF project created for third-party timestamping | Ben | OSF URL recorded; §12 has a place for it |
 | 1.5 | Each of the six shooters has signed [`CLIP-PERMISSION.md`](CLIP-PERMISSION.md) | Ben | Six signed copies stored outside the repo |
 
-Note: roadmap §2.9 (IRB, consent, YouTube OAuth) was written for the older creator-corpus protocol and is not a registered gate for v0.3. The outcome here is platform-reported ad delivery on an account Ben controls (§4, §5), so no third-party analytics access is involved. Clip permission is required (§13, §15); IRB and advisor are judgment calls.
+Note: roadmap §2.9 (IRB, consent, YouTube OAuth) was written for the older creator-corpus protocol and is not a registered gate in v0.3 or any later version (current: v0.5). The outcome here is platform-reported ad delivery on an account Ben controls (§4, §5), so no third-party analytics access is involved. Clip permission is required (§13, §15); IRB and advisor are judgment calls.
 
 ## 2. Ad account (before the shoot finishes)
 
