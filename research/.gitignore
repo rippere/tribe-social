@@ -39,3 +39,6 @@ ugc_baseline/sheets/
 ugc_baseline/results/DONE
 ugc_baseline/results/baseline_scores.csv
 ugc_baseline/results/v2_anatomical_masks/baseline_scores.csv
+
+# hook-test dry run: synthetic studies written by hook_test_synth.py (HOOK-TEST-DRYRUN.md)
+dryrun/

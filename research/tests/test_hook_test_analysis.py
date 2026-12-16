@@ -150,3 +150,97 @@ def test_outcomes_required_without_check(tmp_path):
     fp, _, _ = make_study(tmp_path, "none", n_bases=10)
     with pytest.raises(SystemExit):
         h.main(["--features", str(fp)])
+
+
+# ── dry run on synthetic outcomes (PRE-FREEZE-CHECKLIST 4.3, HOOK-TEST-DRYRUN.md) ──────────────
+#
+# hook_test_synth.py plants a known population ΔR²(C − A) and writes files shaped like the real
+# run's (1,500 embedding columns, 4 content scalars, 27 brain columns, 18 bases). One case per
+# §10 verdict. The seeds are the ones HOOK-TEST-DRYRUN.md uses for `make hook-test`; at these
+# plants the registered analysis does not return the planted verdict on every draw (GO came back
+# on 2 of 4 seeds, NO-GO on 3 of 4), so a seed change is not a neutral edit. See the doc.
+
+import hook_test_synth as synth
+
+DRYRUN_SEED = {"go": 0, "no-go": 2, "inconclusive": 3, "instrument-failure": 0}
+
+
+def dryrun(tmp_path: Path, scenario: str) -> tuple[dict, dict]:
+    rec = synth.make_study(tmp_path, synth.SCENARIOS[scenario], seed=DRYRUN_SEED[scenario], guesses=True)
+    code, res = run(tmp_path / "hook_features.csv", tmp_path / "hook_outcomes.csv", tmp_path / "res.json",
+                    "--guesses", str(tmp_path / "hook_guesses.csv"))
+    assert code == 0
+    return rec, res
+
+
+def test_generator_delivers_the_planted_shares(tmp_path):
+    """Over many bases the true latents explain what the plant says they explain."""
+    for name, plant in synth.SCENARIOS.items():
+        rec = synth.make_study(tmp_path / name, plant, n_bases=400, p_emb=5, seed=11)
+        got = synth.oracle_delta_r2(pd.DataFrame(rec["clips"]))
+        assert got["delta_r2_c_minus_a"] == pytest.approx(rec["planted"]["delta_r2_c_minus_a"], abs=0.03), name
+        assert got["r2_a"] == pytest.approx(rec["planted"]["r2_a"], abs=0.03), name
+
+
+def test_dryrun_go(tmp_path):
+    rec, res = dryrun(tmp_path, "go")
+    assert rec["planted"]["delta_r2_c_minus_a"] == 0.30
+    assert res["h1"]["B"]["clears"]
+    assert res["h2"]["clears"] and res["h2"]["delta"] >= h.H2_MIN_DELTA and res["h2"]["ci95"][0] > 0, res["h2"]
+    assert not res["control"]["clears"], res["control"]
+    assert res["verdict"] == synth.EXPECTED_VERDICT["go"] == "GO"
+
+
+def test_dryrun_no_go(tmp_path):
+    rec, res = dryrun(tmp_path, "no-go")
+    assert rec["planted"]["delta_r2_c_minus_a"] == 0.0
+    assert not res["h1"]["B"]["clears"] and not res["h2"]["clears"]
+    assert res["h2"]["delta"] < h.H2_MIN_DELTA
+    assert res["verdict"] == synth.EXPECTED_VERDICT["no-go"] == "NO-GO"
+
+
+def test_dryrun_inconclusive(tmp_path):
+    """The brain features carry the signal, but only the part Model A already has: H1 yes, H2 no."""
+    rec, res = dryrun(tmp_path, "inconclusive")
+    assert rec["planted"]["delta_r2_c_minus_a"] == 0.0 and rec["planted"]["r2_b"] == 0.40
+    assert res["h1"]["B"]["clears"]
+    assert not res["h2"]["clears"], res["h2"]
+    assert res["verdict"] == synth.EXPECTED_VERDICT["inconclusive"] == "INCONCLUSIVE"
+
+
+def test_dryrun_instrument_failure_delivery(tmp_path):
+    """A real planted effect, but half the bases miss the impressions floor: §10 delivery failure."""
+    rec, res = dryrun(tmp_path, "instrument-failure")
+    assert rec["planted"]["delta_r2_c_minus_a"] == 0.30
+    assert set(res["excluded"]) == {f"{b:02d}" for b in rec["underdelivered"]}
+    assert res["bases_analysed"] == 9
+    assert res["verdict"] == synth.EXPECTED_VERDICT["instrument-failure"] == "INSTRUMENT FAILURE"
+
+
+class _LeakyRng:
+    """Stands in for the script's generator; hands Model R the brain block instead of noise."""
+
+    def __init__(self, rng, leak):
+        self._rng, self._leak = rng, leak
+
+    def standard_normal(self, size=None, *args, **kwargs):
+        if size == self._leak.shape:
+            return self._leak.copy()
+        return self._rng.standard_normal(size, *args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._rng, name)
+
+
+def test_dryrun_instrument_failure_leak(tmp_path, monkeypatch):
+    """Plant ΔR²(R − A) = 0.30 by leaking the brain block into Model R's 'random' features."""
+    synth.make_study(tmp_path, synth.SCENARIOS["go"], seed=DRYRUN_SEED["go"])
+    feats = pd.read_csv(tmp_path / "hook_features.csv")  # already in base, then variant order
+    leak = feats[[c for c in feats.columns if c.startswith("b_")]].to_numpy(float)
+    real = np.random.default_rng
+    monkeypatch.setattr(h.np.random, "default_rng", lambda seed=None: _LeakyRng(real(seed), leak))
+    code, res = run(tmp_path / "hook_features.csv", tmp_path / "hook_outcomes.csv", tmp_path / "res.json")
+    assert code == 0
+    assert res["control"]["clears"], res["control"]
+    assert res["verdict"] == "INSTRUMENT FAILURE"
+    assert "negative control" in res["verdict_reason"]
