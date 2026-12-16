@@ -38,4 +38,4 @@ Offline corpus path: `apps/api/scripts/build_corpus_json.py` reads `research/sco
 
 ## Two tracks (why both exist)
 - **Product** (`apps/` + `packages/`) — the scorer + dashboard, deployable today.
-- **Research** (`research/`) — the validation that decides whether the score *means* anything. The Phase-1b pilot did **not** clear its pre-registered go/no-go gate (r = 0.25, p = 0.24, n = 24), and an independent 2026 paper (arXiv:2607.01400) found TRIBE's global predicted signal does not predict YouTube replay. The honest-diagnostic framing is therefore load-bearing, not modesty. The study designed to settle the question is `docs/VALIDATION-PROTOCOL-AND-ROADMAP.md`.
+- **Research** (`research/`) — the validation that decides whether the score *means* anything. The Phase-1b pilot did **not** clear its pre-registered go/no-go gate (r = 0.26, p = 0.23, n = 24), and an independent 2026 paper (arXiv:2607.01400) found TRIBE's global predicted signal does not predict YouTube replay. The honest-diagnostic framing is therefore load-bearing, not modesty. The study designed to settle the question is `docs/VALIDATION-PROTOCOL-AND-ROADMAP.md`.

@@ -6,7 +6,7 @@ This monorepo scores short-form video with Meta's [TRIBE v2](https://github.com/
 
 > [!IMPORTANT]
 > **The honest headline: the core hypothesis has not been validated, and the current evidence is against it.**
-> On the 24-video pilot corpus the composite score correlates with engagement at **r = 0.25 (p = 0.24, n = 24)** — not significant, and short of the pre-registered r > 0.4 gate. An independent 2026 paper (arXiv:2607.01400) separately found TRIBE's global predicted signal does **not** predict YouTube replay behavior.
+> On the 24-video pilot corpus the composite score correlates with engagement at **r = 0.26 (p = 0.23, n = 24)** ([how to reproduce it](research/REPRODUCE.md)) — not significant, and short of the pre-registered r > 0.4 gate. An independent 2026 paper (arXiv:2607.01400) separately found TRIBE's global predicted signal does **not** predict YouTube replay behavior.
 > Treat every score in this repository as **exploratory**. The scoring product is real and runs; the claim that the score *means* something is the open question, and [`docs/VALIDATION-PROTOCOL-AND-ROADMAP.md`](docs/VALIDATION-PROTOCOL-AND-ROADMAP.md) is the study designed to settle it either way.
 
 ---
@@ -129,7 +129,7 @@ Full detail: [`docs/CODEMAPS/data.md`](docs/CODEMAPS/data.md) and [`docs/CODEMAP
 |---|---|
 | Phase 0 — TRIBE v2 inference on RunPod | Complete |
 | Phase 1a — 24-video pilot corpus collected + scored | Complete |
-| Phase 1b — correlation vs. engagement | Complete — **go/no-go gate NOT cleared** (r = 0.25, p = 0.24) |
+| Phase 1b — correlation vs. engagement | Complete — **go/no-go gate NOT cleared** (r = 0.26, p = 0.23) |
 | Phase 2 — hook test (pre-registered, v0.5) | Designed, not run — see [the pre-registration](research/PREREGISTRATION.md) |
 
 ---

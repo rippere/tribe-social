@@ -5,7 +5,7 @@
 This is the research half of [`tribe-social`](../README.md). It applies Meta's TRIBE v2 whole-brain encoding model to short-form video, extracts predicted activation across seven cortical ROIs, and reduces those signals to an interpretable composite score — then tests whether that score has any relationship to real engagement.
 
 > [!IMPORTANT]
-> **It did not clear its gate.** On the 24-video pilot corpus the composite correlates with engagement at **r = 0.25 (p = 0.24, n = 24)** — not significant, and below the pre-registered r > 0.4 threshold. An independent 2026 paper (arXiv:2607.01400) separately found TRIBE's global predicted signal does not predict YouTube replay behavior.
+> **It did not clear its gate.** On the 24-video pilot corpus the composite correlates with engagement at **r = 0.26 (p = 0.23, n = 24)** ([how to reproduce it](REPRODUCE.md)) — not significant, and below the pre-registered r > 0.4 threshold. An independent 2026 paper (arXiv:2607.01400) separately found TRIBE's global predicted signal does not predict YouTube replay behavior.
 > The pipeline works. Whether the number it produces means anything is unresolved, and current evidence leans negative. Every score here is **exploratory**.
 
 ---
@@ -173,7 +173,7 @@ The core hypothesis: cortical activation patterns during video consumption predi
 
 Scores normalized to 0–100 for display. Raw composite values and all per-ROI statistics (hook window, offset window, peak second, temporal slope) are in `scores.csv`.
 
-**Phase 1b verdict (24-video corpus):** The composite score correlates with likes/1K views at only r = 0.25 (p = 0.24, n = 24) — NOT statistically significant. The sample is underpowered and suffers from restriction-of-range, and one ROI (MT/V5) is negatively correlated with engagement. The Phase 2 go/no-go threshold (r > 0.4) was NOT cleared. Treat all scores as exploratory pending the revised validation in docs/VALIDATION-PROTOCOL-AND-ROADMAP.md.
+**Phase 1b verdict (24-video corpus):** The composite score correlates with likes/views at only r = 0.26 (p = 0.23, n = 24) — NOT statistically significant. The sample is underpowered and suffers from restriction-of-range, and one ROI (MT/V5) is negatively correlated with engagement. The Phase 2 go/no-go threshold (r > 0.4) was NOT cleared. Treat all scores as exploratory pending the revised validation in docs/VALIDATION-PROTOCOL-AND-ROADMAP.md.
 
 ---
 
@@ -218,7 +218,7 @@ tribe-social/
 |---|---|
 | Phase 0 — TRIBE v2 inference on RunPod | Complete |
 | Phase 1a — 24-video pilot corpus collected + scored | Complete |
-| Phase 1b — Correlation vs. engagement | Complete — **go/no-go gate NOT cleared** (r = 0.25, p = 0.24, n = 24) |
+| Phase 1b — Correlation vs. engagement | Complete — **go/no-go gate NOT cleared** (r = 0.26, p = 0.23, n = 24) |
 | Phase 2 — Hardened incremental-validity study | Designed, not run — see [the protocol](../docs/VALIDATION-PROTOCOL-AND-ROADMAP.md) |
 
 Phase 2 is deliberately gated on the validation study rather than on building more product. A pipeline that produces confident-looking scores from an unvalidated signal is the failure mode this project is trying to avoid.

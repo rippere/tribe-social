@@ -17,7 +17,7 @@ export const PUBLIC_PAGES: { path: string; title: string; summary: string; prior
   { path: '/', title: 'Home', summary: 'What PrePost does, who it is for, a sample read and the waitlist.', priority: 1 },
   { path: '/product', title: 'The app', summary: 'The phone app: check a short video before you post it.', priority: 0.8 },
   { path: '/clips', title: 'Scored clips', summary: 'Example videos with their predicted brain response, second by second.', priority: 0.8 },
-  { path: '/science', title: 'The science', summary: 'The model, the evidence so far (r = 0.25, p = 0.24, n = 24) and the pre-registered test.', priority: 0.7 },
+  { path: '/science', title: 'The science', summary: 'The model, the evidence so far (r = 0.26, p = 0.23, n = 24) and the pre-registered test.', priority: 0.7 },
   { path: '/about', title: 'About us', summary: 'The six-person team building PrePost and what we believe.', priority: 0.6 },
 ]
 

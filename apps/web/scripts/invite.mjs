@@ -91,7 +91,7 @@ function inviteText(link, expires) {
     "Upload a video of up to 60 seconds (MP4 or MOV, 50 MB max). PrePost runs Meta's",
     'TRIBE v2 brain-encoding model on it and shows the predicted brain response, second',
     'by second. It is a free research trial, and the prediction is not shown to forecast',
-    'engagement or views (pilot: r = 0.25, p = 0.24, n = 24).',
+    'engagement or views (pilot: r = 0.26, p = 0.23, n = 24).',
     '',
     'The video is deleted once it is scored (72 hours at most). The result is kept for',
     '30 days at a private link, and you can delete it sooner.',
@@ -108,7 +108,7 @@ function inviteHtml(link, expires) {
 <div style="max-width:520px;margin:0 auto">
 <p style="margin:0 0 16px">You're invited to the PrePost research trial.</p>
 <p style="margin:0 0 16px"><a href="${l}" style="color:#111111;font-weight:600">Open your private trial link</a><br><span style="color:#555555;font-size:14px">Good for ${MAX_USES} clips until ${esc(expires.slice(0, 10))}.</span></p>
-<p style="margin:0 0 16px">Upload a video of up to 60 seconds (MP4 or MOV, 50 MB max). PrePost runs Meta's TRIBE v2 brain-encoding model on it and shows the predicted brain response, second by second. It is a free research trial, and the prediction is not shown to forecast engagement or views (pilot: r = 0.25, p = 0.24, n = 24).</p>
+<p style="margin:0 0 16px">Upload a video of up to 60 seconds (MP4 or MOV, 50 MB max). PrePost runs Meta's TRIBE v2 brain-encoding model on it and shows the predicted brain response, second by second. It is a free research trial, and the prediction is not shown to forecast engagement or views (pilot: r = 0.26, p = 0.23, n = 24).</p>
 <p style="margin:0 0 16px;font-size:14px;color:#555555">The video is deleted once it is scored (72 hours at most). The result is kept for 30 days at a private link, and you can delete it sooner. The link is yours: anyone who has it can use your uploads.</p>
 <p style="margin:0 0 16px;color:#555555;font-size:13px">TRIBE v2 is CC BY-NC 4.0, non-commercial research use only.</p>
 <p style="margin:0">— PrePost</p>

@@ -86,7 +86,7 @@ export function HowItWorks() {
           <p>
             It predicts an average brain, not your audience, and it doesn&apos;t predict views. Whether the read
             tracks real engagement is not proven: in our first 24-video pilot the link was weak and could have been
-            chance (r = 0.25, p = 0.24). So we offer it as a diagnostic, not a forecast. A larger test is
+            chance (r = 0.26, p = 0.23). So we offer it as a diagnostic, not a forecast. A larger test is
             pre-registered, not yet run. We&apos;ll publish the answer either way.
           </p>
           <Link href="/science" className="btn-secondary btn-sm mt-5 self-start">

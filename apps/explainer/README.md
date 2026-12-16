@@ -156,6 +156,6 @@ it is.
 - **Limits:** v3 drops the spoken limits scene. The play scene notes "model output,
   not measured brain data". From v4 the sign-off card carries the caveat on screen,
   because the video travels without the page around it (e.g. a social post): "not a
-  forecast of views", plus the pilot result (weak, not significant: r = 0.25, p = 0.24,
+  forecast of views", plus the pilot result (weak, not significant: r = 0.26, p = 0.23,
   n = 24) and that a pre-registered test is next. TRIBE v2 is CC-BY-NC-4.0; check
   `NOTICE` before this goes anywhere commercial-facing.

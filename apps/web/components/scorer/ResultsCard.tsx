@@ -22,7 +22,7 @@ function Card({ title, children, className = '' }: { title: string; children: Re
 
 // The API still returns a `verdict` and `revision_tips`; neither is shown. A
 // Post/Revise/Rethink call or a list of "edits to try" implies a performance claim
-// the evidence doesn't support (pilot: r = 0.25, p = 0.24, n = 24).
+// the evidence doesn't support (pilot: r = 0.26, p = 0.23, n = 24).
 export default function ResultsCard({ result, temporalSource = 'illustrative' }: Props) {
   return (
     <div className="space-y-4">

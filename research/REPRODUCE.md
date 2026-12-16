@@ -1,8 +1,8 @@
 # Reproducing the published Phase 1b correlation
 
-The published pilot number (README: "r = 0.25, p = 0.24, n = 24") comes from two
-different pipelines that both read `research/scores.csv` + `research/engagement.csv`
-but print slightly different values. This file lists both, verbatim.
+The published pilot number is **r = 0.26, p = 0.23, n = 24**: the pre-registered script
+(section 1) at two decimal places. Two pipelines read `research/scores.csv` +
+`research/engagement.csv` and print slightly different values. This file lists both, verbatim.
 
 Setup (from the repo root):
 
@@ -70,4 +70,8 @@ Checked directly: z-composite vs likes/views gives 0.2551 / 0.2290; raw composit
 likes/views gives 0.2496 / 0.2395; the builder's rounded variants give 0.2495 / 0.2397.
 `research/tests/test_phase1b_reproduction.py` pins these numbers.
 
-Neither number is declared canonical here; the README and site figures are unchanged.
+The canonical number is the pre-registered script's (section 1): r = 0.2551, p = 0.2290,
+published at two decimal places as r = 0.26, p = 0.23. The README, CLAUDE.md, docs and site
+quote that value. The corpus builder's 0.2495 / 0.2397 is a second pipeline and is not
+quoted as the pilot result. The web dashboard's go/no-go card still shows the builder's r
+("composite vs Likes/1K"), read from `corpus.json`.
