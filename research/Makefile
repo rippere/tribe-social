@@ -1,6 +1,7 @@
 .PHONY: demo setup fetch analyze open help score-corpus score-corpus-dry score-corpus-existing validate-stimuli hook-test hook-features-check
 
-PYTHON = .venv/bin/python
+# research/.venv from `make setup`, else the uv workspace venv at the repo root (`uv sync` there)
+PYTHON = $(firstword $(wildcard .venv/bin/python ../.venv/bin/python) .venv/bin/python)
 STREAMLIT = .venv/bin/streamlit
 YT_DLP = $(shell which yt-dlp 2>/dev/null || echo "yt-dlp")
 URLS_FILE = urls_demo.txt
